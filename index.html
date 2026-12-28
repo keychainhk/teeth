@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SparkleBrush Adventure! 🦷✨</title>
+
+  <!-- PWA / Add to Home Screen -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#00838F" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SparkleBrush" />
+
+  <!-- Icons under icon/ folder -->
+  <link rel="icon" type="image/png" sizes="192x192" href="icon/teethicon-192.png" />
+  <link rel="icon" type="image/png" sizes="180x180" href="icon/teethicon-180.png" />
+  <link rel="icon" type="image/png" sizes="152x152" href="icon/teethicon-152.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="icon/teethicon-152.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon/teethicon-180.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon/teethicon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Fredoka', 'Comic Sans MS', 'Chalkboard SE', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #E0F7FA 0%, #B2EBF2 50%, #FFF9C4 100%);
+      color: #1E3A5F;
+    }
+
+    /* Floating Background Bubbles */
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.2));
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      animation: floatUp linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(110dvh) scale(0.8); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.7; }
+      100% { transform: translateY(-20dvh) scale(1.2); opacity: 0; }
+    }
+
+    /* Flat Buttons (Zero Shadows) */
+    button, .btn-bouncy, .btn-header-flat, .btn-start, .btn-mint {
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+    .btn-bouncy:active, .btn-header-flat:active, .btn-start:active, .btn-mint:active {
+      transform: scale(0.95);
+    }
+    .btn-start {
+      background: linear-gradient(180deg, #FF9E6D 0%, #FF7043 100%);
+      border: 4px solid #FFFFFF;
+    }
+    .btn-mint {
+      background: linear-gradient(180deg, #80DEEA 0%, #26C6DA 100%);
+      border: 3px solid #FFFFFF;
+      color: #FFFFFF;
+    }
+
+    /* Slowly flashing "front" (green) and "back" (red) keywords */
+    @keyframes flashFront {
+      0%, 100% { color: #29990D; }
+      50% { color: #5ED641; }
+    }
+    .word-front {
+      animation: flashFront 1.8s ease-in-out infinite;
+    }
+
+    @keyframes flashBack {
+      0%, 100% { color: #A72424; }
+      50% { color: #E87979; }
+    }
+    .word-back {
+      animation: flashBack 1.8s ease-in-out infinite;
+    }
+
+    /* Animations */
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+    .animate-bob { animation: bob 2.6s ease-in-out infinite; }
+
+    @keyframes sparklePulse {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.85; }
+      50% { transform: scale(1.25) rotate(12deg); opacity: 1; }
+    }
+    .sparkle-pulse { animation: sparklePulse 1s ease-in-out infinite; transform-origin: center; }
+
+    @keyframes scrubBrushOverlay {
+      0%, 100% { transform: translateX(-16px) rotate(-12deg); }
+      50% { transform: translateX(16px) rotate(-3deg); }
+    }
+    .scrub-overlay { animation: scrubBrushOverlay 0.55s ease-in-out infinite; transform-origin: center; }
+
+    @keyframes waterWave {
+      0%, 100% { transform: translateX(0) translateY(0); }
+      50% { transform: translateX(-14px) translateY(3px); }
+    }
+    .water-wave { animation: waterWave 1.8s ease-in-out infinite; }
+
+    @keyframes dropFall {
+      0% { transform: translateY(-14px); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translateY(34px); opacity: 0; }
+    }
+    .water-drop { animation: dropFall 1.1s ease-in infinite; }
+
+    @keyframes shineBeam {
+      0% { transform: translateX(-120%) skewX(-20deg); opacity: 0; }
+      40% { opacity: 0.35; }
+      100% { transform: translateX(220%) skewX(-20deg); opacity: 0; }
+    }
+    .shine-beam { animation: shineBeam 3.2s ease-in-out infinite; }
+
+    /* SVG Toothbrush Zones */
+    @keyframes brushTopFront { 0%, 100% { transform: translate(115px, 68px) rotate(-10deg); } 50% { transform: translate(195px, 68px) rotate(10deg); } }
+    @keyframes brushTopLeft { 0%, 100% { transform: translate(55px, 95px) rotate(-25deg); } 50% { transform: translate(88px, 125px) rotate(-5deg); } }
+    @keyframes brushTopRight { 0%, 100% { transform: translate(225px, 95px) rotate(25deg); } 50% { transform: translate(252px, 125px) rotate(5deg); } }
+    @keyframes brushBottomFront { 0%, 100% { transform: translate(115px, 195px) rotate(-10deg); } 50% { transform: translate(195px, 195px) rotate(10deg); } }
+    @keyframes brushBottomLeft { 0%, 100% { transform: translate(55px, 170px) rotate(-20deg); } 50% { transform: translate(88px, 195px) rotate(0deg); } }
+    @keyframes brushBottomRight { 0%, 100% { transform: translate(225px, 170px) rotate(20deg); } 50% { transform: translate(252px, 195px) rotate(0deg); } }
+
+    .anim-zone-0 { animation: brushTopFront 0.6s ease-in-out infinite; }
+    .anim-zone-1 { animation: brushTopLeft 0.6s ease-in-out infinite; }
+    .anim-zone-2 { animation: brushTopRight 0.6s ease-in-out infinite; }
+    .anim-zone-3 { animation: brushBottomFront 0.6s ease-in-out infinite; }
+    .anim-zone-4 { animation: brushBottomLeft 0.6s ease-in-out infinite; }
+    .anim-zone-5 { animation: brushBottomRight 0.6s ease-in-out infinite; }
+
+    .tooth-zone { transition: fill 0.3s ease; }
+    .tooth-zone.active {
+      fill: #4DD0E1;
+      stroke: #00838F;
+      stroke-width: 4;
+      animation: zoneGlow 0.75s ease-in-out infinite alternate;
+    }
+    @keyframes zoneGlow {
+      from { fill: #4DD0E1; }
+      to { fill: #FFF176; }
+    }
+
+    .mirror-video {
+      transform: scaleX(-1);
+      object-fit: cover;
+    }
+
+    @keyframes flashFade {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+    .camera-flash { animation: flashFade 0.55s ease-out forwards; }
+
+    @keyframes countdownBounce {
+      0% { transform: translate(-50%, -50%) scale(0.45); opacity: 0; }
+      35% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+      85% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(0.88); opacity: 0; }
+    }
+    .countdown-pop { animation: countdownBounce 0.92s ease-out forwards; }
+
+    @keyframes popToast {
+      0% { transform: translate(-50%, 16px) scale(0.7); opacity: 0; }
+      20% { transform: translate(-50%, 0) scale(1.05); opacity: 1; }
+      80% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -10px) scale(0.92); opacity: 0; }
+    }
+    .toast-pop { animation: popToast 1.8s ease-in-out forwards; }
+
+    .polaroid {
+      background: #FFFFFF;
+      padding: 6px;
+      border-radius: 14px;
+      border: 2px solid #E0F7FA;
+      transition: transform 0.2s ease;
+    }
+    .polaroid:active { transform: scale(0.98); }
+
+    .safe-pad {
+      padding:
+        calc(10px + env(safe-area-inset-top, 0px))
+        calc(12px + env(safe-area-inset-right, 0px))
+        calc(10px + env(safe-area-inset-bottom, 0px))
+        calc(12px + env(safe-area-inset-left, 0px));
+    }
+  </style>
+</head>
+<body class="relative overflow-hidden">
+
+  <div id="bubblesContainer" class="absolute inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+  <!-- =========================================================
+       SCREEN 1: VERTICAL START SCREEN
+       ========================================================= -->
+  <section id="startScreen" class="relative z-10 w-full h-full flex flex-col items-center justify-center safe-pad overflow-y-auto gap-3">
+    <div class="bg-white/95 backdrop-blur-md rounded-[2rem] border-4 border-white w-full max-w-xl px-6 py-7 flex flex-col items-center text-center gap-4">
+
+      <span class="inline-block bg-[#FFD54F] text-[#5D4037] font-bold text-xs sm:text-sm uppercase tracking-wider px-4 py-1 rounded-full">
+        Your Teeth Cleansing Buddy
+      </span>
+
+      <div class="animate-bob">
+        <svg id="startMascotSvg" class="w-40 h-40 sm:w-56 sm:h-56 md:w-64 md:h-64" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+          <g class="sparkle-pulse"><path d="M35 55 L40 40 L45 55 L60 60 L45 65 L40 80 L35 65 L20 60 Z" fill="#FFD54F"/></g>
+          <g class="sparkle-pulse" style="animation-delay: 0.4s"><path d="M180 42 L184 30 L188 42 L200 46 L188 50 L184 62 L180 50 L168 46 Z" fill="#4DD0E1"/></g>
+          <g class="sparkle-pulse" style="animation-delay: 0.8s"><circle cx="185" cy="140" r="8" fill="#FF8A65"/></g>
+          <path d="M62 65 C62 35, 95 30, 110 48 C125 30, 158 35, 158 65 C158 95, 168 115, 158 148 C151 172, 138 188, 128 184 C118 180, 118 148, 110 148 C102 148, 102 180, 92 184 C82 188, 69 172, 62 148 C52 115, 62 95, 62 65 Z"
+                fill="#FFFFFF" stroke="#4DD0E1" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M78 65 C78 52, 92 50, 96 58" fill="none" stroke="#E0F7FA" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="92" cy="98" r="8" fill="#1E3A5F"/>
+          <circle cx="89" cy="95" r="3" fill="#FFFFFF"/>
+          <circle cx="128" cy="98" r="8" fill="#1E3A5F"/>
+          <circle cx="125" cy="95" r="3" fill="#FFFFFF"/>
+          <ellipse cx="78" cy="112" rx="9" ry="5" fill="#FFAB91" opacity="0.8"/>
+          <ellipse cx="142" cy="112" rx="9" ry="5" fill="#FFAB91" opacity="0.8"/>
+          <path d="M92 116 Q110 135 128 116" fill="none" stroke="#FF7043" stroke-width="5.5" stroke-linecap="round"/>
+          <g transform="translate(132, 120) rotate(-32)">
+            <rect x="0" y="0" width="62" height="12" rx="6" fill="#FF7043"/>
+            <rect x="46" y="-8" width="18" height="12" rx="3" fill="#FFFFFF" stroke="#4DD0E1" stroke-width="2"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="bg-[#E0F7FA] text-[#00838F] font-bold px-5 py-2 rounded-full text-xl sm:text-2xl">
+        2-Minute Guided Timer
+      </div>
+
+      <h1 class="text-4xl sm:text-6xl font-bold text-[#00838F] leading-tight">
+        SparkleBrush <span class="text-[#FF7043]">Adventure !</span>
+      </h1>
+
+      <button id="startBtn" class="btn-start w-full max-w-sm px-8 py-4 rounded-full text-white text-2xl sm:text-3xl font-bold tracking-wide flex items-center justify-center gap-3 cursor-pointer">
+        <span>START BRUSHING</span>
+        <span>🪥</span>
+      </button>
+
+      <p class="text-base sm:text-lg text-slate-500 font-medium leading-snug">
+        Enable your camera for mirror view and fun photos.<br/>
+        No camera? We'll play a brushing animation!
+      </p>
+
+      <!-- Small Refresh & Update button + Version text -->
+      <div class="w-full pt-2 mt-1 border-t border-slate-100 flex flex-col items-center gap-1.5">
+        <button id="refreshAppBtn" type="button" class="text-xs sm:text-sm font-bold text-[#00838F] bg-[#E0F7FA] border border-[#B2EBF2] rounded-full px-3.5 py-1 flex items-center gap-1.5 cursor-pointer">
+                    <span>Refresh &amp; Update</span>
+        </button>
+        <div id="versionText" class="text-[11px] sm:text-xs text-slate-400 font-medium">
+          Version 2026-12-28 17:40 HKT
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 2: VERTICAL ACTIVE BRUSHING SCREEN
+       ========================================================= -->
+  <section id="brushingScreen" class="hidden relative z-10 w-full h-full flex flex-col gap-2.5 safe-pad">
+
+    <!-- Top Header Bar (No "cameraless" badge here) -->
+    <div class="flex items-center justify-between bg-white/92 backdrop-blur-md rounded-2xl px-3.5 py-2 border-2 border-white shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="font-bold text-[#00838F] text-2xl sm:text-3xl tracking-tight leading-none">SparkleBrush</span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="muteBtn" aria-label="Toggle Sound" class="btn-header-flat bg-white text-[#1E3A5F] font-bold text-lg sm:text-xl w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-full border-[3px] border-[#1E3A5F] cursor-pointer">
+          🔊
+        </button>
+        <button id="pauseBtn" aria-label="Pause or Resume" class="btn-header-flat bg-white text-[#1E3A5F] font-bold text-lg sm:text-xl w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-full border-[3px] border-[#1E3A5F] cursor-pointer">
+          ⏸️
+        </button>
+        <button id="homeBtn" aria-label="Home" class="btn-header-flat bg-white text-[#1E3A5F] font-bold text-lg sm:text-xl w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-full border-[3px] border-[#1E3A5F] cursor-pointer">
+          🏠
+        </button>
+        <button id="skipBtn" class="text-xs sm:text-sm font-bold text-slate-400 hover:text-[#FF7043] underline px-1 cursor-pointer">
+          Skip
+        </button>
+      </div>
+    </div>
+
+    <!-- TOP STAGE: Camera Mirror / Simulation -->
+    <div class="relative flex-[1.15] min-h-0 bg-white rounded-[1.75rem] p-2 border-4 border-[#4DD0E1] flex items-center justify-center overflow-hidden">
+      <video id="cameraVideo" autoplay playsinline muted class="mirror-video w-full h-full rounded-[1.25rem] bg-[#E0F7FA]"></video>
+      <canvas id="demoCanvas" class="hidden w-full h-full rounded-[1.25rem] bg-[#E0F7FA]"></canvas>
+
+      <!-- Camera-off Mode badge at the top of the mirror frame -->
+      <div id="cameraOffBadge" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-[#FFE082] text-[#5D4037] font-bold text-sm sm:text-base px-4 py-1 rounded-full border-2 border-white whitespace-nowrap">
+        Camera-off Mode
+      </div>
+
+      <div class="absolute inset-0 pointer-events-none overflow-hidden rounded-[1.25rem]">
+        <div class="shine-beam w-24 h-full bg-white/40 blur-md"></div>
+      </div>
+
+      <!-- Toothbrush Overlay (Bottom Center) -->
+      <div class="absolute bottom-1 left-1/2 -translate-x-1/2 w-48 sm:w-64 md:w-72 pointer-events-none flex items-end justify-center">
+        <svg class="w-full h-auto scrub-overlay" viewBox="0 0 180 120" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="38" cy="36" r="14" fill="white" opacity="0.92"/>
+          <circle cx="58" cy="28" r="11" fill="#E0F7FA" opacity="0.95"/>
+          <circle cx="24" cy="50" r="9" fill="white" opacity="0.9"/>
+          <rect x="20" y="42" width="52" height="22" rx="6" fill="#FFFFFF" stroke="#4DD0E1" stroke-width="3"/>
+          <line x1="33" y1="42" x2="33" y2="64" stroke="#4DD0E1" stroke-width="2.5"/>
+          <line x1="46" y1="42" x2="46" y2="64" stroke="#4DD0E1" stroke-width="2.5"/>
+          <line x1="59" y1="42" x2="59" y2="64" stroke="#4DD0E1" stroke-width="2.5"/>
+          <rect x="14" y="60" width="154" height="22" rx="11" fill="#FF7043" stroke="#FFFFFF" stroke-width="3"/>
+          <rect x="92" y="66" width="58" height="10" rx="5" fill="#FFD54F"/>
+        </svg>
+      </div>
+
+      <!-- Clean Sparkles (Top Left) -->
+      <svg class="absolute top-2.5 left-2.5 w-16 h-16 sm:w-20 sm:h-20 pointer-events-none" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <g class="sparkle-pulse"><path d="M40 12 L48 36 L72 44 L48 52 L40 76 L32 52 L8 44 L32 36 Z" fill="#FFD54F" stroke="#FFFFFF" stroke-width="2"/></g>
+        <g class="sparkle-pulse" style="animation-delay: 0.45s"><path d="M88 58 L93 74 L109 79 L93 84 L88 100 L83 84 L67 79 L83 74 Z" fill="#4DD0E1" stroke="#FFFFFF" stroke-width="2"/></g>
+      </svg>
+
+      <!-- Water Rinse (Top Right) -->
+      <svg class="absolute top-2.5 right-2.5 w-16 h-20 sm:w-20 sm:h-24 pointer-events-none opacity-80" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+        <path class="water-drop" d="M35 15 C35 15, 22 36, 22 46 A13 13 0 0 0 48 46 C48 36, 35 15, 35 15 Z" fill="#29B6F6" stroke="#FFFFFF" stroke-width="2"/>
+        <path class="water-drop" style="animation-delay: 0.4s" d="M78 8 C78 8, 66 26, 66 34 A12 12 0 0 0 90 34 C90 26, 78 8, 78 8 Z" fill="#4FC3F7" stroke="#FFFFFF" stroke-width="2"/>
+        <g class="water-wave">
+          <path d="M10 105 Q30 92, 50 105 T90 105 T130 105" fill="none" stroke="#29B6F6" stroke-width="6" stroke-linecap="round"/>
+          <path d="M10 120 Q30 108, 50 120 T90 120 T130 120" fill="none" stroke="#81D4FA" stroke-width="5" stroke-linecap="round"/>
+        </g>
+      </svg>
+
+      <!-- Photo Counter -->
+      <div id="photoCounterBadge" class="absolute bottom-3 right-3 bg-black/60 text-white font-bold text-sm sm:text-base px-3 py-1 rounded-full flex items-center gap-1.5 border border-white/50">
+        <span>📸</span>
+        <span id="photoCounter">0 / 4</span>
+      </div>
+
+      <!-- Photo Countdown (Center Aligned) -->
+      <div id="photoCountdown" class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#FF7043] text-white font-bold text-4xl sm:text-6xl px-7 py-4 rounded-full border-4 sm:border-8 border-white pointer-events-none z-30 text-center whitespace-nowrap">
+        3
+      </div>
+
+      <div id="flashOverlay" class="hidden absolute inset-0 bg-white pointer-events-none rounded-[1.25rem] z-30"></div>
+
+      <div id="cheeseToast" class="hidden absolute bottom-14 left-1/2 -translate-x-1/2 bg-[#FFD54F] text-[#5D4037] font-bold text-lg sm:text-2xl px-5 py-2 rounded-full border-4 border-white pointer-events-none whitespace-nowrap z-30">
+        📸 Smile! Photo Captured!
+      </div>
+    </div>
+
+    <!-- MIDDLE: Countdown Timer + Progress Bar -->
+    <div class="bg-white/95 rounded-2xl px-4 py-2.5 border-4 border-[#FFD54F] flex items-center justify-between gap-3 shrink-0">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Time Left</div>
+        <div id="timerDisplay" class="text-4xl sm:text-5xl font-bold text-[#00838F] tabular-nums leading-none">
+          02:00
+        </div>
+      </div>
+      <div class="flex flex-col items-end flex-1 min-w-0">
+        <div id="zoneTimeLabel" class="text-sm sm:text-lg font-bold text-[#FF7043] mb-1">Zone 1 of 12</div>
+        <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden border-2 border-slate-200">
+          <div id="totalProgressBar" class="h-full bg-gradient-to-r from-[#4DD0E1] to-[#FFD54F] transition-all duration-500 rounded-full" style="width: 0%;"></div>
+        </div>
+        <div id="zonePills" class="flex items-center gap-1 mt-1.5 w-full justify-end"></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM STAGE: Animated Mouth Guide -->
+    <div class="flex-1 min-h-0 bg-white/95 rounded-[1.75rem] p-3 border-4 border-white flex flex-col items-center justify-between">
+      <div class="w-full bg-[#E0F7FA] rounded-2xl px-3 py-1.5 flex items-center justify-center gap-2 border-2 border-[#B2EBF2] shrink-0">
+        <span id="zoneEmoji" class="text-3xl sm:text-4xl leading-none">⬆️</span>
+        <h2 id="zoneTitle" class="text-2xl sm:text-4xl font-bold text-[#00838F] leading-none whitespace-nowrap truncate">
+          Top <span class="word-front">front</span>
+        </h2>
+      </div>
+
+      <div class="flex-1 w-full flex items-center justify-center min-h-0 py-1">
+        <svg id="mouthSvg" class="w-full h-full max-h-[260px]" viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
+          <rect x="16" y="20" width="288" height="220" rx="110" fill="#FFEBEE" stroke="#FFAB91" stroke-width="7"/>
+          <ellipse cx="160" cy="148" rx="70" ry="40" fill="#FF8A80" opacity="0.65"/>
+
+          <g><rect id="zoneRect0" class="tooth-zone active" x="106" y="38" width="108" height="46" rx="16" fill="#FFFFFF" stroke="#B0BEC5" stroke-width="2.5"/>
+            <line x1="133" y1="40" x2="133" y2="82" stroke="#CFD8DC" stroke-width="2"/>
+            <line x1="160" y1="40" x2="160" y2="82" stroke="#CFD8DC" stroke-width="2"/>
+            <line x1="187" y1="40" x2="187" y2="82" stroke="#CFD8DC" stroke-width="2"/></g>
+          <g><path id="zoneRect1" class="tooth-zone" d="M100 48 C64 54, 38 80, 38 120 L74 120 C74 94, 88 84, 100 82 Z" fill="#FFFFFF" stroke="#B0BEC5" stroke-width="2.5"/></g>
+          <g><path id="zoneRect2" class="tooth-zone" d="M220 48 C256 54, 282 80, 282 120 L246 120 C246 94, 232 84, 220 82 Z" fill="#FFFFFF" stroke="#B0BEC5" stroke-width="2.5"/></g>
+          <g><rect id="zoneRect3" class="tooth-zone" x="106" y="176" width="108" height="46" rx="16" fill="#FFFFFF" stroke="#B0BEC5" stroke-width="2.5"/>
+            <line x1="133" y1="178" x2="133" y2="220" stroke="#CFD8DC" stroke-width="2"/>
+            <line x1="160" y1="178" x2="160" y2="220" stroke="#CFD8DC" stroke-width="2"/>
+            <line x1="187" y1="178" x2="187" y2="220" stroke="#CFD8DC" stroke-width="2"/></g>
+          <g><path id="zoneRect4" class="tooth-zone" d="M100 212 C64 206, 38 180, 38 140 L74 140 C74 166, 88 176, 100 178 Z" fill="#FFFFFF" stroke="#B0BEC5" stroke-width="2.5"/></g>
+          <g><path id="zoneRect5" class="tooth-zone" d="M220 212 C256 206, 282 180, 282 140 L246 140 C246 166, 232 176, 220 178 Z" fill="#FFFFFF" stroke="#B0BEC5" stroke-width="2.5"/></g>
+
+          <g id="animatedBrush" class="anim-zone-0">
+            <rect x="-22" y="-20" width="44" height="18" rx="4" fill="#FFFFFF" stroke="#4DD0E1" stroke-width="2.5"/>
+            <line x1="-11" y1="-20" x2="-11" y2="-2" stroke="#4DD0E1" stroke-width="2"/>
+            <line x1="0" y1="-20" x2="0" y2="-2" stroke="#4DD0E1" stroke-width="2"/>
+            <line x1="11" y1="-20" x2="11" y2="-2" stroke="#4DD0E1" stroke-width="2"/>
+            <rect x="-26" y="-4" width="72" height="15" rx="7.5" fill="#FF7043" stroke="#FFFFFF" stroke-width="2.5"/>
+            <circle cx="33" cy="3.5" r="3.5" fill="#FFD54F"/>
+            <circle cx="-12" cy="-26" r="5.5" fill="#E0F7FA" opacity="0.95"/>
+            <circle cx="8" cy="-28" r="4.5" fill="#FFF176" opacity="0.95"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="text-base sm:text-xl font-bold text-slate-600 shrink-0">
+        Zone switches in <span id="zoneSwitchSec" class="text-[#FF7043] text-xl sm:text-2xl">10</span>s
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       INTERSTITIAL: TONGUE REMINDER
+       ========================================================= -->
+  <section id="tongueScreen" class="hidden relative z-10 w-full h-full flex items-center justify-center safe-pad text-center">
+    <div class="bg-white/95 backdrop-blur-md rounded-[2rem] border-4 border-[#4DD0E1] px-8 py-10 max-w-lg w-full flex flex-col items-center gap-6 animate-bob">
+      <div class="text-7xl sm:text-8xl">🫧👅</div>
+      <h2 class="text-3xl sm:text-4xl font-bold text-[#00838F] leading-tight">
+        Remember to brush your tongue! 🫧👅
+      </h2>
+      <button id="goFinishBtn" class="btn-start w-full max-w-xs px-8 py-4 rounded-full text-white text-2xl font-bold cursor-pointer">
+        OKAY
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 3: VERTICAL CELEBRATION & PHOTO GALLERY
+       ========================================================= -->
+  <section id="celebrationScreen" class="hidden relative z-10 w-full h-full flex flex-col items-center justify-between gap-3 safe-pad overflow-y-auto">
+    <canvas id="confettiCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-20"></canvas>
+
+    <div class="relative z-30 w-full max-w-xl bg-white/95 backdrop-blur-md px-5 py-3 rounded-3xl border-4 border-[#FFD54F] flex items-center justify-center gap-3 shrink-0">
+      <div class="text-3xl sm:text-4xl animate-bounce">🏆</div>
+      <div class="text-center">
+        <h1 class="text-2xl sm:text-4xl font-bold text-[#00838F] leading-tight">SPARKLING CLEAN</h1>
+        <p class="text-lg sm:text-2xl text-slate-600 font-semibold">Well Done!</p>
+      </div>
+      <div class="text-3xl sm:text-4xl animate-bounce" style="animation-delay: 0.2s">⭐</div>
+    </div>
+
+    <div id="photoGallery" class="relative z-30 w-full max-w-2xl flex-1 grid grid-cols-2 gap-3 sm:gap-4 content-center min-h-0"></div>
+
+    <div class="relative z-30 w-full max-w-xl flex flex-col sm:flex-row items-center justify-center gap-3 pb-1 shrink-0">
+      <button id="downloadAllBtn" class="btn-bouncy btn-mint w-full sm:w-auto px-8 py-3.5 rounded-full text-xl sm:text-2xl font-bold flex items-center justify-center gap-2 cursor-pointer">
+        <span>💾</span>
+        <span>DOWNLOAD Photos</span>
+      </button>
+      <button id="brushAgainBtn" class="btn-start w-full sm:w-auto px-8 py-3.5 rounded-full text-white text-xl sm:text-2xl font-bold flex items-center justify-center gap-2 cursor-pointer">
+        <span>🔄</span>
+        <span>BRUSH Again</span>
+      </button>
+    </div>
+  </section>
+
+  <canvas id="captureCanvas" class="hidden"></canvas>
+
+  <script>
+    const ZONE_DURATION = 10;
+    const ZONES = [
+      { title: "Top front", emoji: "⬆️", anim: "anim-zone-0", svgIdx: 0 },
+      { title: "Top back", emoji: "⬆️", anim: "anim-zone-0", svgIdx: 0 },
+      { title: "Top left front", emoji: "↖️", anim: "anim-zone-1", svgIdx: 1 },
+      { title: "Top left back", emoji: "↖️", anim: "anim-zone-1", svgIdx: 1 },
+      { title: "Top right front", emoji: "↗️", anim: "anim-zone-2", svgIdx: 2 },
+      { title: "Top right back", emoji: "↗️", anim: "anim-zone-2", svgIdx: 2 },
+      { title: "Bottom front", emoji: "⬇️", anim: "anim-zone-3", svgIdx: 3 },
+      { title: "Bottom back", emoji: "⬇️", anim: "anim-zone-3", svgIdx: 3 },
+      { title: "Bottom left front", emoji: "↙️", anim: "anim-zone-4", svgIdx: 4 },
+      { title: "Bottom left back", emoji: "↙️", anim: "anim-zone-4", svgIdx: 4 },
+      { title: "Bottom right front", emoji: "↘️", anim: "anim-zone-5", svgIdx: 5 },
+      { title: "Bottom right back", emoji: "↘️", anim: "anim-zone-5", svgIdx: 5 }
+    ];
+    const TOTAL_SECONDS = ZONES.length * ZONE_DURATION; // 12 * 10s = 120s (2 min)
+    const PHOTO_TIMES = [15, 45, 75, 105];
+
+    let elapsed = 0;
+    let currentZone = 0;
+    let isPaused = false;
+    let isRunning = false;
+    let timerInterval = null;
+    let capturedPhotos = [];
+    let mediaStream = null;
+    let isDemoMode = false;
+    let demoAnimFrame = null;
+    let confettiAnimFrame = null;
+    let cheerTimeout = null;
+    let tongueTimeout = null;
+    let audioCtx = null;
+    let musicInterval = null;
+    let musicStep = 0;
+    let isMuted = false;
+
+    const startScreen = document.getElementById('startScreen');
+    const brushingScreen = document.getElementById('brushingScreen');
+    const tongueScreen = document.getElementById('tongueScreen');
+    const celebrationScreen = document.getElementById('celebrationScreen');
+    const startBtn = document.getElementById('startBtn');
+    const refreshAppBtn = document.getElementById('refreshAppBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const homeBtn = document.getElementById('homeBtn');
+    const skipBtn = document.getElementById('skipBtn');
+    const goFinishBtn = document.getElementById('goFinishBtn');
+    const cameraVideo = document.getElementById('cameraVideo');
+    const demoCanvas = document.getElementById('demoCanvas');
+    const cameraOffBadge = document.getElementById('cameraOffBadge');
+    const captureCanvas = document.getElementById('captureCanvas');
+    const flashOverlay = document.getElementById('flashOverlay');
+    const photoCountdown = document.getElementById('photoCountdown');
+    const cheeseToast = document.getElementById('cheeseToast');
+    const photoCounterBadge = document.getElementById('photoCounterBadge');
+    const photoCounter = document.getElementById('photoCounter');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const zoneTimeLabel = document.getElementById('zoneTimeLabel');
+    const totalProgressBar = document.getElementById('totalProgressBar');
+    const zonePills = document.getElementById('zonePills');
+    const zoneEmoji = document.getElementById('zoneEmoji');
+    const zoneTitle = document.getElementById('zoneTitle');
+    const zoneSwitchSec = document.getElementById('zoneSwitchSec');
+    const animatedBrush = document.getElementById('animatedBrush');
+    const photoGallery = document.getElementById('photoGallery');
+    const downloadAllBtn = document.getElementById('downloadAllBtn');
+    const brushAgainBtn = document.getElementById('brushAgainBtn');
+    const confettiCanvas = document.getElementById('confettiCanvas');
+
+    function formatZoneTitleHTML(title) {
+      return title
+        .replace(/\bfront\b/gi, '<span class="word-front">$&</span>')
+        .replace(/\bback\b/gi, '<span class="word-back">$&</span>');
+    }
+
+    function initBubbles() {
+      const container = document.getElementById('bubblesContainer');
+      for (let i = 0; i < 12; i++) {
+        const b = document.createElement('div');
+        b.className = 'bubble';
+        const size = 20 + Math.random() * 52;
+        b.style.width = `${size}px`;
+        b.style.height = `${size}px`;
+        b.style.left = `${Math.random() * 100}%`;
+        b.style.animationDuration = `${8 + Math.random() * 12}s`;
+        b.style.animationDelay = `${-Math.random() * 15}s`;
+        container.appendChild(b);
+      }
+    }
+    initBubbles();
+
+    function buildZonePills() {
+      zonePills.innerHTML = '';
+      for (let i = 0; i < ZONES.length; i++) {
+        const d = document.createElement('div');
+        d.className = 'h-2.5 flex-1 max-w-[18px] rounded-full bg-slate-200 transition-all';
+        d.setAttribute('data-pill', i);
+        zonePills.appendChild(d);
+      }
+    }
+    buildZonePills();
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.12) {
+      if (!audioCtx || isMuted) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const MELODY_NOTES = [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33, 523.25, 659.25, 783.99, 1046.50, 880.00, 783.99, 659.25, 0];
+
+    function startBackgroundMusic() {
+      stopBackgroundMusic();
+      musicStep = 0;
+      musicInterval = setInterval(() => {
+        if (!isRunning || isPaused) return;
+        const note = MELODY_NOTES[musicStep % MELODY_NOTES.length];
+        if (note > 0) {
+          playTone(note, 0.24, 'triangle', 0.08);
+          if (musicStep % 4 === 0) playTone(note / 2, 0.35, 'sine', 0.05);
+        }
+        musicStep++;
+      }, 320);
+    }
+
+    function stopBackgroundMusic() {
+      if (musicInterval) {
+        clearInterval(musicInterval);
+        musicInterval = null;
+      }
+    }
+
+    function playZoneChime() {
+      playTone(659.25, 0.15, 'triangle', 0.15);
+      setTimeout(() => playTone(880.00, 0.25, 'triangle', 0.15), 110);
+      setTimeout(() => playTone(1046.50, 0.35, 'sine', 0.14), 220);
+    }
+
+    function playCountdownBeep() { playTone(880, 0.1, 'sine', 0.14); }
+    function playShutterSound() {
+      playTone(1200, 0.05, 'square', 0.12);
+      setTimeout(() => playTone(800, 0.08, 'triangle', 0.1), 50);
+    }
+    function playCelebrationFanfare() {
+      [[523.25, 0], [659.25, 130], [783.99, 260], [1046.50, 420], [783.99, 600], [1046.50, 740]].forEach(([f, d]) => {
+        setTimeout(() => playTone(f, 0.45, 'triangle', 0.18), d);
+      });
+    }
+
+    async function initCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        enableDemoMode();
+        return;
+      }
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 1080 }, height: { ideal: 1920 } },
+          audio: false
+        });
+        cameraVideo.srcObject = mediaStream;
+        cameraVideo.classList.remove('hidden');
+        demoCanvas.classList.add('hidden');
+        cameraOffBadge.classList.add('hidden');
+        photoCounterBadge.classList.remove('hidden');
+        isDemoMode = false;
+      } catch (err) {
+        enableDemoMode();
+      }
+    }
+
+    function stopCamera() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      if (demoAnimFrame) {
+        cancelAnimationFrame(demoAnimFrame);
+        demoAnimFrame = null;
+      }
+    }
+
+    function enableDemoMode() {
+      isDemoMode = true;
+      cameraVideo.classList.add('hidden');
+      demoCanvas.classList.remove('hidden');
+      cameraOffBadge.classList.remove('hidden');
+      photoCounterBadge.classList.add('hidden');
+      startDemoAnimation();
+    }
+
+    function startDemoAnimation() {
+      const ctx = demoCanvas.getContext('2d');
+      let t = 0;
+      function draw() {
+        if (!isDemoMode) return;
+        const w = demoCanvas.width = demoCanvas.offsetWidth || 480;
+        const h = demoCanvas.height = demoCanvas.offsetHeight || 480;
+        t += 0.05;
+
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#B2EBF2');
+        grad.addColorStop(1, '#FFF9C4');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2 + Math.sin(t) * 8;
+        const r = Math.min(w, h) * 0.28;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 1.3, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#4DD0E1';
+        ctx.lineWidth = 8;
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#1E3A5F';
+        ctx.beginPath();
+        ctx.arc(cx - r * 0.34, cy - r * 0.2, r * 0.1, 0, Math.PI * 2);
+        ctx.arc(cx + r * 0.34, cy - r * 0.2, r * 0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#FF7043';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(cx, cy + r * 0.08, r * 0.42, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+
+        ctx.fillStyle = '#00838F';
+        ctx.font = `bold ${Math.max(18, Math.round(w * 0.055))}px Fredoka, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('Scrubbing Sparkling Clean!', cx, h - 18);
+
+        demoAnimFrame = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function getTodayDateYYYYMMDD() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function showCountdownNumber(text) {
+      photoCountdown.textContent = text;
+      photoCountdown.classList.remove('hidden', 'countdown-pop');
+      void photoCountdown.offsetWidth;
+      photoCountdown.classList.add('countdown-pop');
+      playCountdownBeep();
+    }
+
+    function showCheerOverlay(text) {
+      photoCountdown.textContent = text;
+      photoCountdown.classList.remove('hidden', 'countdown-pop');
+      void photoCountdown.offsetWidth;
+      playCountdownBeep();
+    }
+
+    function clearPendingPhotoTimers() {
+      if (cheerTimeout) { clearTimeout(cheerTimeout); cheerTimeout = null; }
+      if (tongueTimeout) { clearTimeout(tongueTimeout); tongueTimeout = null; }
+      photoCountdown.classList.add('hidden');
+      photoCountdown.classList.remove('countdown-pop');
+      flashOverlay.classList.add('hidden');
+      flashOverlay.classList.remove('camera-flash');
+      cheeseToast.classList.add('hidden');
+      cheeseToast.classList.remove('toast-pop');
+    }
+
+    function capturePhoto(photoIndex) {
+      if (isDemoMode || cameraVideo.videoWidth === 0) return;
+
+      const vw = cameraVideo.videoWidth;
+      const vh = cameraVideo.videoHeight;
+      captureCanvas.width = vw;
+      captureCanvas.height = vh;
+      const ctx = captureCanvas.getContext('2d');
+
+      ctx.save();
+      ctx.translate(vw, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(cameraVideo, 0, 0, vw, vh);
+      ctx.restore();
+
+      const base = Math.min(vw, vh);
+      const edgePad = Math.round(base * 0.04);
+      const titleFontSize = Math.max(28, Math.round(base * 0.06));
+      ctx.save();
+      ctx.font = `700 ${titleFontSize}px Fredoka, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+      ctx.shadowBlur = Math.round(titleFontSize * 0.25);
+      ctx.fillText('Sparkling', vw - edgePad, edgePad);
+      ctx.fillText('Clean 🦷', vw - edgePad, edgePad + Math.round(titleFontSize * 1.12));
+      ctx.restore();
+
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const b = Math.max(36, Math.round(base * 0.11));
+      [
+        { x: vw - edgePad - b * 0.9, y: vh - edgePad - b * 0.9, s: b * 1.4 },
+        { x: vw - edgePad - b * 2.1, y: vh - edgePad - b * 0.6, s: b * 0.95 },
+        { x: vw - edgePad - b * 0.5, y: vh - edgePad - b * 2.1, s: b * 0.85 },
+        { x: vw - edgePad - b * 1.6, y: vh - edgePad - b * 1.6, s: b * 0.65 }
+      ].forEach(item => {
+        ctx.font = `${Math.round(item.s)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+        ctx.fillText('🫧', item.x, item.y);
+      });
+      ctx.restore();
+
+      const dateStr = getTodayDateYYYYMMDD();
+      const watermarkText = `SparkleBrush ${dateStr}`;
+      const wmFont = Math.max(15, Math.round(base * 0.03));
+      ctx.save();
+      ctx.font = `700 ${wmFont}px Fredoka, Arial, sans-serif`;
+      const tw = ctx.measureText(watermarkText).width;
+      const px = Math.round(wmFont * 0.7);
+      const py = Math.round(wmFont * 0.4);
+      const bw = tw + px * 2;
+      const bh = wmFont + py * 2;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(edgePad, vh - bh - edgePad, bw, bh, bh / 2);
+      else ctx.rect(edgePad, vh - bh - edgePad, bw, bh);
+      ctx.fill();
+      ctx.fillStyle = '#52cceb';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(watermarkText, edgePad + px, vh - edgePad - bh / 2);
+      ctx.restore();
+
+      const dataUrl = captureCanvas.toDataURL('image/jpeg', 0.98);
+      const filename = `sparkle-brush-${dateStr}-${photoIndex + 1}.jpg`;
+      capturedPhotos.push({ dataUrl, filename });
+      photoCounter.textContent = `${capturedPhotos.length} / 4`;
+
+      playShutterSound();
+      flashOverlay.classList.remove('hidden', 'camera-flash');
+      void flashOverlay.offsetWidth;
+      flashOverlay.classList.add('camera-flash');
+      setTimeout(() => flashOverlay.classList.add('hidden'), 560);
+
+      cheeseToast.classList.remove('hidden', 'toast-pop');
+      void cheeseToast.offsetWidth;
+      cheeseToast.classList.add('toast-pop');
+      setTimeout(() => cheeseToast.classList.add('hidden'), 1850);
+    }
+
+    function triggerDownload(dataUrl, filename) {
+      try {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } catch (e) {}
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, sec);
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function updateZoneUI(zoneIdx) {
+      const z = ZONES[zoneIdx];
+      zoneEmoji.textContent = z.emoji;
+      zoneTitle.innerHTML = formatZoneTitleHTML(z.title);
+      zoneTimeLabel.textContent = `Zone ${zoneIdx + 1} of ${ZONES.length}`;
+
+      for (let i = 0; i < 6; i++) {
+        const rect = document.getElementById(`zoneRect${i}`);
+        if (rect) rect.classList.toggle('active', i === z.svgIdx);
+      }
+      for (let i = 0; i < ZONES.length; i++) {
+        const pill = document.querySelector(`[data-pill="${i}"]`);
+        if (pill) {
+          if (i < zoneIdx) pill.className = 'h-2.5 flex-1 max-w-[18px] rounded-full bg-[#4DD0E1] transition-all';
+          else if (i === zoneIdx) pill.className = 'h-3 flex-1 max-w-[22px] rounded-full bg-[#FF7043] transition-all';
+          else pill.className = 'h-2.5 flex-1 max-w-[18px] rounded-full bg-slate-200 transition-all';
+        }
+      }
+      animatedBrush.setAttribute('class', z.anim);
+    }
+
+    function startSession() {
+      ensureAudio();
+      clearPendingPhotoTimers();
+      elapsed = 0;
+      currentZone = 0;
+      isPaused = false;
+      isRunning = true;
+      capturedPhotos = [];
+      photoCounter.textContent = '0 / 4';
+      pauseBtn.textContent = '⏸️';
+
+      startScreen.classList.add('hidden');
+      tongueScreen.classList.add('hidden');
+      celebrationScreen.classList.add('hidden');
+      brushingScreen.classList.remove('hidden');
+
+      updateZoneUI(0);
+      timerDisplay.textContent = formatMMSS(TOTAL_SECONDS);
+      totalProgressBar.style.width = '0%';
+      zoneSwitchSec.textContent = ZONE_DURATION;
+
+      initCamera();
+      startBackgroundMusic();
+
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    function tick() {
+      if (!isRunning || isPaused) return;
+      elapsed++;
+
+      const remaining = Math.max(0, TOTAL_SECONDS - elapsed);
+      timerDisplay.textContent = formatMMSS(remaining);
+      totalProgressBar.style.width = `${Math.min(100, (elapsed / TOTAL_SECONDS) * 100)}%`;
+
+      if (!isDemoMode) {
+        for (let i = 0; i < PHOTO_TIMES.length; i++) {
+          const diff = PHOTO_TIMES[i] - elapsed;
+          if (diff === 4) showCountdownNumber('3');
+          else if (diff === 3) showCountdownNumber('2');
+          else if (diff === 2) showCountdownNumber('1');
+          else if (diff === 1) {
+            showCheerOverlay('📸 Cheer! 😁');
+            if (cheerTimeout) clearTimeout(cheerTimeout);
+            cheerTimeout = setTimeout(() => {
+              cheerTimeout = null;
+              photoCountdown.classList.add('hidden');
+              if (isRunning && !isPaused && !isDemoMode) capturePhoto(i);
+            }, 1350);
+          }
+        }
+      }
+
+      if (elapsed < TOTAL_SECONDS) {
+        const newZone = Math.min(ZONES.length - 1, Math.floor(elapsed / ZONE_DURATION));
+        if (newZone !== currentZone) {
+          currentZone = newZone;
+          updateZoneUI(currentZone);
+          playZoneChime();
+        }
+        zoneSwitchSec.textContent = ZONE_DURATION - (elapsed % ZONE_DURATION);
+      } else {
+        showTongueReminder();
+      }
+    }
+
+    function showTongueReminder() {
+      isRunning = false;
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      clearPendingPhotoTimers();
+      stopBackgroundMusic();
+      stopCamera();
+
+      brushingScreen.classList.add('hidden');
+      tongueScreen.classList.remove('hidden');
+      playZoneChime();
+
+      tongueTimeout = setTimeout(() => {
+        tongueTimeout = null;
+        completeSession();
+      }, 4500);
+    }
+
+    function completeSession() {
+      if (tongueTimeout) { clearTimeout(tongueTimeout); tongueTimeout = null; }
+      isRunning = false;
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      stopBackgroundMusic();
+      stopCamera();
+
+      brushingScreen.classList.add('hidden');
+      tongueScreen.classList.add('hidden');
+      celebrationScreen.classList.remove('hidden');
+
+      renderGallery();
+      playCelebrationFanfare();
+      startConfetti();
+    }
+
+    function renderGallery() {
+      photoGallery.innerHTML = '';
+
+      if (isDemoMode || capturedPhotos.length === 0) {
+        downloadAllBtn.classList.add('hidden');
+        photoGallery.className = 'relative z-30 w-full max-w-lg flex-1 flex items-center justify-center min-h-0';
+        photoGallery.innerHTML = `
+          <div class="bg-white/95 rounded-[2rem] border-8 border-[#FFD54F] px-8 py-10 text-center flex flex-col items-center animate-bob w-full">
+            <div class="text-6xl sm:text-7xl mb-3">🌟😁🌟</div>
+            <h2 class="text-3xl sm:text-4xl font-bold text-[#00838F] mb-2">Super Brushing Champion!</h2>
+            <p class="text-lg sm:text-2xl text-slate-600 font-semibold">Your teeth are super clean and shiny!</p>
+          </div>
+        `;
+        return;
+      }
+
+      downloadAllBtn.classList.remove('hidden');
+      photoGallery.className = 'relative z-30 w-full max-w-2xl flex-1 grid grid-cols-2 gap-3 sm:gap-4 content-center min-h-0';
+      capturedPhotos.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'polaroid cursor-pointer flex items-center justify-center';
+        card.innerHTML = `<img src="${p.dataUrl}" alt="Brushing Photo ${idx + 1}" class="w-full h-36 sm:h-48 md:h-56 object-cover rounded-lg border border-[#E0F7FA]" />`;
+        card.addEventListener('click', () => triggerDownload(p.dataUrl, p.filename));
+        photoGallery.appendChild(card);
+      });
+    }
+
+    function startConfetti() {
+      const ctx = confettiCanvas.getContext('2d');
+      let w = confettiCanvas.width = window.innerWidth;
+      let h = confettiCanvas.height = window.innerHeight;
+      const colors = ['#FFD54F', '#FF7043', '#4DD0E1', '#AED581', '#F06292', '#FFFFFF'];
+      const pieces = Array.from({ length: 100 }, () => ({
+        x: Math.random() * w, y: -Math.random() * h,
+        r: 6 + Math.random() * 7,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 3 + Math.random() * 4, vx: (Math.random() - 0.5) * 3,
+        rot: Math.random() * 360, vrot: (Math.random() - 0.5) * 10
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        pieces.forEach(p => {
+          p.y += p.vy; p.x += p.vx; p.rot += p.vrot;
+          if (p.y > h + 20) { p.y = -20; p.x = Math.random() * w; }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.65);
+          ctx.restore();
+        });
+        confettiAnimFrame = requestAnimationFrame(draw);
+      }
+      if (confettiAnimFrame) cancelAnimationFrame(confettiAnimFrame);
+      draw();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimFrame) { cancelAnimationFrame(confettiAnimFrame); confettiAnimFrame = null; }
+    }
+
+    startBtn.addEventListener('click', startSession);
+    refreshAppBtn.addEventListener('click', async () => {
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch (e) {}
+      const url = new URL(window.location.href);
+      url.searchParams.set('v', Date.now());
+      window.location.replace(url.toString());
+    });
+    muteBtn.addEventListener('click', () => { ensureAudio(); isMuted = !isMuted; muteBtn.textContent = isMuted ? '🔇' : '🔊'; });
+    pauseBtn.addEventListener('click', () => { isPaused = !isPaused; pauseBtn.textContent = isPaused ? '▶️' : '⏸️'; });
+    homeBtn.addEventListener('click', () => {
+      isRunning = false;
+      isPaused = false;
+      pauseBtn.textContent = '⏸️';
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      clearPendingPhotoTimers();
+      stopBackgroundMusic();
+      stopCamera();
+      stopConfetti();
+      brushingScreen.classList.add('hidden');
+      tongueScreen.classList.add('hidden');
+      celebrationScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+    });
+    skipBtn.addEventListener('click', showTongueReminder);
+    goFinishBtn.addEventListener('click', completeSession);
+    brushAgainBtn.addEventListener('click', () => { stopConfetti(); startSession(); });
+    downloadAllBtn.addEventListener('click', () => {
+      capturedPhotos.forEach((p, idx) => setTimeout(() => triggerDownload(p.dataUrl, p.filename), idx * 350));
+    });
+    window.addEventListener('resize', () => {
+      if (!celebrationScreen.classList.contains('hidden')) {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+    });
+  </script>
+</body>
+</html>
