@@ -1,0 +1,29 @@
+{
+  "name": "SparkleBrush Adventure",
+  "short_name": "SparkleBrush",
+  "description": "2-minute guided teeth brushing app for children with live mirror view and fun photos.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#E0F7FA",
+  "theme_color": "#00838F",
+  "icons": [
+    {
+      "src": "icon/teethicon-152.png",
+      "sizes": "152x152",
+      "type": "image/png"
+    },
+    {
+      "src": "icon/teethicon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon/teethicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
