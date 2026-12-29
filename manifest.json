@@ -1,6 +1,6 @@
 {
-  "name": "SparkleBrush",
-  "short_name": "SparkleBrush",
+  "name": "Sparkling Brush",
+  "short_name": "Sparkling Brush",
   "description": "2-minute guided teeth brushing app for children with live mirror view and fun photos.",
   "start_url": "./index.html",
   "scope": "./",
