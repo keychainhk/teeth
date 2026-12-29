@@ -1227,7 +1227,7 @@
       const vw = cameraVideo.videoWidth;
       const vh = cameraVideo.videoHeight;
 
-      // No cropping: keep full frame; proportionally resize to 1400px width if over 1400px
+      // No cropping: output the entire camera frame as-is; resize proportionally to 1400px width only if wider than 1400px
       const scale = vw > MAX_EXPORT_WIDTH ? MAX_EXPORT_WIDTH / vw : 1;
       const outW = Math.round(vw * scale);
       const outH = Math.round(vh * scale);
@@ -1236,7 +1236,7 @@
       captureCanvas.height = outH;
       const ctx = captureCanvas.getContext('2d');
 
-      // Base mirrored camera photo (uncropped, no watermarks)
+      // Mirrored full camera frame (no crop, no legacy watermarks)
       ctx.save();
       ctx.translate(outW, 0);
       ctx.scale(-1, 1);
