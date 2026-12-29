@@ -1227,34 +1227,23 @@
       const vw = cameraVideo.videoWidth;
       const vh = cameraVideo.videoHeight;
 
-      // Force portrait/vertical 3:4 photo capture and export (center-cropped, never stretched)
-      const PORTRAIT_RATIO = 3 / 4;
-      let sx = 0, sy = 0, sWidth = vw, sHeight = vh;
-      if (vw / vh > PORTRAIT_RATIO) {
-        sHeight = vh;
-        sWidth = Math.round(vh * PORTRAIT_RATIO);
-        sx = Math.round((vw - sWidth) / 2);
-      } else {
-        sWidth = vw;
-        sHeight = Math.round(vw / PORTRAIT_RATIO);
-        sy = Math.round((vh - sHeight) / 2);
-      }
+      // No cropping: keep full frame; proportionally resize to 1400px width if over 1400px
+      const scale = vw > MAX_EXPORT_WIDTH ? MAX_EXPORT_WIDTH / vw : 1;
+      const outW = Math.round(vw * scale);
+      const outH = Math.round(vh * scale);
 
-      // Max 1400 px width; no upscaling if original is less than 1400 px
-      const outW = Math.min(MAX_EXPORT_WIDTH, sWidth);
-      const outH = Math.round(outW / PORTRAIT_RATIO);
       captureCanvas.width = outW;
       captureCanvas.height = outH;
       const ctx = captureCanvas.getContext('2d');
 
-      // Base mirrored camera photo (no watermarks)
+      // Base mirrored camera photo (uncropped, no watermarks)
       ctx.save();
       ctx.translate(outW, 0);
       ctx.scale(-1, 1);
-      ctx.drawImage(cameraVideo, sx, sy, sWidth, sHeight, 0, 0, outW, outH);
+      ctx.drawImage(cameraVideo, 0, 0, vw, vh, 0, 0, outW, outH);
       ctx.restore();
 
-      // 1. Top overlay: icon/export-head.webp flush at y = 0, resized to outW
+      // 1. Top overlay: icon/export-head.webp flush at top (y = 0), scaled to outW
       if (exportHeadImg.complete && exportHeadImg.naturalWidth > 0) {
         const headH = Math.round(outW * (exportHeadImg.naturalHeight / exportHeadImg.naturalWidth));
         ctx.drawImage(exportHeadImg, 0, 0, outW, headH);
@@ -1300,7 +1289,8 @@
       cheeseToast.classList.add('toast-pop');
       setTimeout(() => cheeseToast.classList.add('hidden'), 1850);
     }
-
+	
+	
     function triggerDownload(dataUrl, filename) {
       try {
         const a = document.createElement('a');
@@ -1499,8 +1489,8 @@
       photoGallery.className = 'relative z-30 w-full max-w-md flex-1 grid grid-cols-2 grid-rows-2 gap-2 content-center items-center justify-items-center min-h-0 overflow-hidden';
       capturedPhotos.slice(0, 4).forEach((p, idx) => {
         const card = document.createElement('div');
-        card.className = 'polaroid cursor-pointer flex items-center justify-center h-full max-h-full aspect-[3/4] overflow-hidden';
-        card.innerHTML = `<img src="${p.dataUrl}" alt="Brushing Photo ${idx + 1}" class="w-full h-full object-cover rounded-lg border border-[#E0F7FA]" />`;
+        card.className = 'polaroid cursor-pointer flex items-center justify-center max-h-full overflow-hidden';
+        card.innerHTML = `<img src="${p.dataUrl}" alt="Brushing Photo ${idx + 1}" class="w-full h-full object-contain rounded-lg border border-[#E0F7FA]" />`;
         card.addEventListener('click', () => triggerDownload(p.dataUrl, p.filename));
         photoGallery.appendChild(card);
       });
