@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SparkleBrush Adventure! 🦷✨</title>
+  <title>Sparkling Brush 🦷✨</title>
 
   <!-- PWA / Add to Home Screen -->
   <link rel="manifest" href="manifest.json" />
@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="SparkleBrush" />
+  <meta name="apple-mobile-web-app-title" content="Sparkling Brush" />
 
   <!-- Icons under icon/ folder -->
   <link rel="icon" type="image/png" sizes="512x512" href="icon/teethicon-512.png" />
@@ -70,6 +70,19 @@
     }
     .btn-bouncy:active, .btn-header-flat:active, .btn-start:active, .btn-mint:active {
       transform: scale(0.95);
+    }
+    .btn-header-icon {
+      background: transparent !important;
+      border: none !important;
+      padding: 0;
+    }
+	.header-controls {
+      gap: 4px;
+      margin-left: auto;
+    }
+    .header-controls .btn-header-icon {
+      width: 30px;
+      height: 30px;
     }
     .btn-start {
       background: linear-gradient(180deg, #FF9E6D 0%, #FF7043 100%);
@@ -356,6 +369,20 @@
         max(10px, calc(8px + env(safe-area-inset-bottom, 0px)))
         calc(10px + env(safe-area-inset-left, 0px));
     }
+
+    /* Invisible skip button at bottom-left corner */
+    #skipBtn {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 56px;
+      height: 56px;
+      opacity: 0;
+      z-index: 60;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body class="relative overflow-hidden">
@@ -367,7 +394,7 @@
     </div>
     <h2 class="text-2xl sm:text-3xl font-bold text-[#00838F]">Please rotate your screen</h2>
     <p class="text-sm sm:text-base font-medium text-slate-600 max-w-sm">
-      SparkleBrush is designed for portrait (vertical) view only.
+      Sparkling Brush is designed for portrait (vertical) view only.
     </p>
   </div>
 
@@ -405,9 +432,13 @@
         2-Minute Guided Timer
       </div>
 
-      <h1 class="text-[2.55rem] sm:text-7xl font-bold text-[#00838F] leading-[1.06] tracking-tight shrink-0">
-        SparkleBrush <span class="text-[#FF7043]">Adventure !</span>
-      </h1>
+      <div class="shrink-0 w-full flex items-center justify-center px-2">
+        <img
+          src="icon/SparklingBrush-TwoLineCenter.webp"
+          alt="Sparkling Brush"
+          class="max-h-24 sm:max-h-32 w-auto object-contain"
+        />
+      </div>
 
       <button id="startBtn" class="btn-start w-full max-w-sm px-8 py-3.5 rounded-full text-white text-2xl sm:text-3xl font-bold tracking-wide flex items-center justify-center gap-3 cursor-pointer shrink-0">
         <span>START BRUSHING</span>
@@ -425,7 +456,7 @@
           <span>Refresh &amp; Update</span>
         </button>
         <div id="versionText" class="text-[11px] sm:text-xs text-slate-400 font-medium">
-          Version 2026-12-29 12:16 HKT
+          Version 2026-12-29 16:26 HKT
         </div>
       </div>
     </div>
@@ -436,26 +467,47 @@
        ========================================================= -->
   <section id="brushingScreen" class="hidden relative z-10 w-full h-full flex flex-col gap-2.5 safe-pad">
 
-    <!-- Top Header Bar (No "cameraless" badge here) -->
+    <!-- Top Header Bar -->
     <div class="flex items-center justify-between bg-white/92 backdrop-blur-md rounded-2xl px-3.5 py-2 border-2 border-white shrink-0">
       <div class="flex items-center gap-2 min-w-0">
-        <span class="font-bold text-[#00838F] text-2xl sm:text-3xl tracking-tight leading-none">SparkleBrush</span>
+        <img
+          src="icon/SparklingBrush-OneLine.webp"
+          alt="Sparkling Brush"
+          class="h-8 sm:h-10 w-auto object-contain"
+        />
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="muteBtn" aria-label="Toggle Sound" class="btn-header-flat bg-white text-[#1E3A5F] font-bold text-lg sm:text-xl w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-full border-[3px] border-[#1E3A5F] cursor-pointer">
-          🔊
+      <div class="header-controls flex items-center shrink-0">
+        <button id="muteBtn" type="button" aria-label="Toggle Sound" class="btn-header-flat btn-header-icon flex items-center justify-center cursor-pointer">
+          <!-- sound.svg (unmuted) -->
+          <svg id="soundOnIcon" class="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M11 5L6 9H3C2.44772 9 2 9.44772 2 10V14C2 14.5523 2.44772 15 3 15H6L11 19V5Z" stroke="#000000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M15.54 8.46C16.4774 9.39764 17.004 10.6692 17.004 11.995C17.004 13.3208 16.4774 14.5924 15.54 15.53" stroke="#1EA7B8" stroke-width="2" stroke-linecap="round"/>
+            <path d="M19.07 4.93C20.9447 6.80528 21.9979 9.34836 21.9979 12C21.9979 14.6516 20.9447 17.1947 19.07 19.07" stroke="#1EA7B8" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <!-- mute.svg (muted) -->
+          <svg id="soundOffIcon" class="hidden w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M11 5L6 9H3C2.44772 9 2 9.44772 2 10V14C2 14.5523 2.44772 15 3 15H6L11 19V5Z" stroke="#000000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M16 9L22 15M22 9L16 15" stroke="#1EA7B8" stroke-width="2" stroke-linecap="round"/>
+          </svg>
         </button>
-        <button id="pauseBtn" aria-label="Pause or Resume" class="btn-header-flat bg-white text-[#1E3A5F] font-bold text-lg sm:text-xl w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-full border-[3px] border-[#1E3A5F] cursor-pointer">
-          ⏸️
+
+        <button id="pauseBtn" type="button" aria-label="Pause or Resume" class="btn-header-flat btn-header-icon flex items-center justify-center text-[#000000] cursor-pointer">
+          <svg id="pauseIcon" class="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="#000000" aria-hidden="true">
+            <rect x="5" y="4" width="4.5" height="16" rx="1.5" />
+            <rect x="14.5" y="4" width="4.5" height="16" rx="1.5" />
+          </svg>
         </button>
-        <button id="homeBtn" aria-label="Home" class="btn-header-flat bg-white text-[#1E3A5F] font-bold text-lg sm:text-xl w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-full border-[3px] border-[#1E3A5F] cursor-pointer">
-          🏠
-        </button>
-        <button id="skipBtn" class="text-xs sm:text-sm font-bold text-slate-400 hover:text-[#FF7043] underline px-1 cursor-pointer">
-          Skip
+
+        <button id="homeBtn" type="button" aria-label="Home" class="btn-header-flat btn-header-icon flex items-center justify-center cursor-pointer">
+          <!-- home.svg -->
+          <svg class="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M5 10.5V19C5 19.5523 5.44772 20 6 20H9.5V14.5C9.5 13.9477 9.94772 13.5 10.5 13.5H13.5C14.0523 13.5 14.5 13.9477 14.5 14.5V20H18C18.5523 20 19 19.5523 19 19V10.5" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2.5 12L12 3.5L21.5 12" stroke="#1EA7B8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </button>
       </div>
+	  
     </div>
 
     <!-- TOP STAGE: Camera Mirror / Simulation -->
@@ -585,6 +637,9 @@
         Zone switches in <span id="zoneSwitchSec" class="text-[#FF7043] text-xl sm:text-2xl">10</span>s
       </div>
     </div>
+
+    <!-- Invisible skip button at bottom-left corner -->
+    <button id="skipBtn" type="button" aria-label="Skip"></button>
   </section>
 
   <!-- =========================================================
@@ -620,7 +675,7 @@
     <div id="photoGallery" class="relative z-30 w-full max-w-md flex-1 grid grid-cols-2 grid-rows-2 gap-2 content-start items-center min-h-0 overflow-hidden"></div>
 
     <!-- Quote between photos/pop-up and bottom buttons -->
-    <blockquote class="relative z-30 w-full max-w-xl bg-white/90 backdrop-blur-sm border-2 border-[#B2EBF2] rounded-2xl px-3.5 py-1.5 text-center text-xs sm:text-sm text-[#00838F] leading-snug shrink-0">
+    <blockquote class="relative z-30 w-full max-w-xl bg-white/90 backdrop-blur-sm border-2 border-[#B2EBF2] rounded-2xl px-4 py-2.5 text-center text-base sm:text-xl text-[#00838F] leading-snug shrink-0">
       <strong class="font-bold">Your teeth are white like newly sheared sheep just coming from their bath.</strong> <span class="font-normal text-[#006064]">- Song of Songs 4:2</span>
     </blockquote>
 
@@ -631,7 +686,7 @@
       </button>
       <button id="brushAgainBtn" class="btn-start w-full sm:w-auto px-6 py-2.5 rounded-full text-white text-base sm:text-xl font-bold flex items-center justify-center gap-2 cursor-pointer">
         <span>🔄</span>
-        <span>Sparkle Brush Again</span>
+        <span>Sparkling Brush Again</span>
       </button>
     </div>
   </section>
@@ -656,6 +711,7 @@
     ];
     const TOTAL_SECONDS = ZONES.length * ZONE_DURATION; // 12 * 10s = 120s (2 min)
     const PHOTO_TIMES = [15, 45, 75, 105];
+    const MAX_EXPORT_WIDTH = 1400;
 
     let elapsed = 0;
     let currentZone = 0;
@@ -681,7 +737,10 @@
     const startBtn = document.getElementById('startBtn');
     const refreshAppBtn = document.getElementById('refreshAppBtn');
     const muteBtn = document.getElementById('muteBtn');
+    const soundOnIcon = document.getElementById('soundOnIcon');
+    const soundOffIcon = document.getElementById('soundOffIcon');
     const pauseBtn = document.getElementById('pauseBtn');
+    const pauseIcon = document.getElementById('pauseIcon');
     const homeBtn = document.getElementById('homeBtn');
     const skipBtn = document.getElementById('skipBtn');
     const goFinishBtn = document.getElementById('goFinishBtn');
@@ -714,9 +773,23 @@
     let celebrationApplauseInterval = null;
     let celebrationStep = 0;
 
+    // Preload export frame overlays
+    const exportHeadImg = new Image();
+    exportHeadImg.src = 'icon/export-head.webp';
+    const exportBottomImg = new Image();
+    exportBottomImg.src = 'icon/export-bottom.webp';
+
+    function setPauseIcon(paused) {
+      if (!pauseIcon) return;
+      if (paused) {
+        pauseIcon.innerHTML = '<path d="M7 4.75a1.25 1.25 0 0 1 1.9-1.07l11 7.25a1.25 1.25 0 0 1 0 2.14l-11 7.25A1.25 1.25 0 0 1 7 19.25V4.75z" />';
+      } else {
+        pauseIcon.innerHTML = '<rect x="5" y="4" width="4.5" height="16" rx="1.5" /><rect x="14.5" y="4" width="4.5" height="16" rx="1.5" />';
+      }
+    }
+
     // Many big germ emojis 🦠 surrounding the mirror frame perimeter
     const DIRTY_SPECS = [
-      // Top edge
       { x: 6, y: 7, s: 1.15, fx: -110, fy: -110, rot: -180 },
       { x: 18, y: 5, s: 1.0, fx: -70, fy: -120, rot: 160 },
       { x: 30, y: 6, s: 1.25, fx: -35, fy: -130, rot: -200 },
@@ -725,14 +798,12 @@
       { x: 70, y: 6, s: 1.0, fx: 45, fy: -125, rot: 190 },
       { x: 82, y: 5, s: 1.22, fx: 75, fy: -115, rot: -150 },
       { x: 94, y: 7, s: 1.12, fx: 110, fy: -110, rot: 180 },
-      // Right edge
       { x: 95, y: 20, s: 1.2, fx: 130, fy: -60, rot: 180 },
       { x: 96, y: 34, s: 1.05, fx: 135, fy: -20, rot: -160 },
       { x: 95, y: 48, s: 1.28, fx: 140, fy: 10, rot: 210 },
       { x: 96, y: 62, s: 1.08, fx: 135, fy: 35, rot: -190 },
       { x: 95, y: 76, s: 1.18, fx: 130, fy: 70, rot: 165 },
       { x: 94, y: 90, s: 1.1, fx: 115, fy: 110, rot: -175 },
-      // Bottom edge
       { x: 82, y: 95, s: 1.22, fx: 75, fy: 125, rot: -180 },
       { x: 69, y: 95, s: 1.05, fx: 45, fy: 135, rot: 165 },
       { x: 56, y: 96, s: 1.25, fx: 15, fy: 140, rot: -200 },
@@ -740,13 +811,11 @@
       { x: 30, y: 95, s: 1.2, fx: -45, fy: 130, rot: -170 },
       { x: 17, y: 95, s: 1.06, fx: -80, fy: 120, rot: 195 },
       { x: 6, y: 91, s: 1.16, fx: -115, fy: 110, rot: -185 },
-      // Left edge
       { x: 5, y: 77, s: 1.22, fx: -130, fy: 60, rot: -175 },
       { x: 4, y: 63, s: 1.04, fx: -140, fy: 25, rot: 165 },
       { x: 5, y: 49, s: 1.26, fx: -140, fy: -5, rot: -195 },
       { x: 4, y: 35, s: 1.08, fx: -135, fy: -35, rot: 185 },
       { x: 5, y: 21, s: 1.2, fx: -125, fy: -75, rot: -165 },
-      // Inner-corner big germs
       { x: 14, y: 15, s: 0.96, fx: -100, fy: -105, rot: -210 },
       { x: 86, y: 15, s: 0.98, fx: 100, fy: -105, rot: 220 }
     ];
@@ -884,7 +953,6 @@
       } catch (e) {}
     }
 
-    // Light, bouncy, upbeat melody (faster eighth-note groove)
     const MELODY_NOTES = [
       523.25, 659.25, 783.99, 1046.50, 880.00, 783.99, 659.25, 0,
       587.33, 698.46, 880.00, 987.77,  783.99, 659.25, 587.33, 0,
@@ -903,12 +971,10 @@
           playTone(note, 0.14, 'triangle', 0.085);
           if (musicStep % 2 === 0) playTone(note * 2, 0.07, 'sine', 0.025);
         }
-        // Bouncy light oom-pah bass
         if (musicStep % 2 === 0) {
           const bass = BASS_NOTES[(musicStep / 2) % BASS_NOTES.length];
           if (bass > 0) playTone(bass, 0.16, 'sine', 0.06);
         }
-        // Soft off-beat shaker/tick for upbeat rhythm
         if (musicStep % 2 === 1) {
           playNoiseBurst(0.03, 0.028, 5200);
         }
@@ -933,7 +999,6 @@
 
     function playShutterSound() {
       ensureAudio();
-      // Mechanical camera shutter click + snap + happy sparkle chime
       playNoiseBurst(0.055, 0.28, 2800);
       playTone(1800, 0.025, 'square', 0.12);
       setTimeout(() => {
@@ -946,16 +1011,13 @@
     function playHeartbeat(intensity = 1) {
       ensureAudio();
       const vol = Math.min(0.28, 0.16 * intensity);
-      // Lub
       playTone(88, 0.11, 'sine', vol);
-      // Dub
       setTimeout(() => playTone(70, 0.13, 'sine', vol * 0.85), 140);
     }
 
     function playGermFlySound() {
       if (!audioCtx || isMuted) return;
       try {
-        // Playful cartoon upward "bloop/whoosh" pop when a germ flies away
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -968,7 +1030,6 @@
         gain.connect(audioCtx.destination);
         osc.start(now);
         osc.stop(now + 0.15);
-        // Tiny sparkle pop overtone
         playTone(1320, 0.06, 'triangle', 0.06);
       } catch (e) {}
     }
@@ -989,7 +1050,6 @@
       ensureAudio();
       playCelebrationFanfare();
 
-      // Joyful looping celebratory music
       celebrationStep = 0;
       celebrationMusicInterval = setInterval(() => {
         const note = CELEBRATION_MELODY[celebrationStep % CELEBRATION_MELODY.length];
@@ -1000,7 +1060,6 @@
         celebrationStep++;
       }, 240);
 
-      // Synthesized cheering applause (overlapping warm hand-clap bursts)
       let applauseTick = 0;
       celebrationApplauseInterval = setInterval(() => {
         const bursts = applauseTick < 24 ? 3 : 2;
@@ -1172,67 +1231,43 @@
         sy = Math.round((vh - sHeight) / 2);
       }
 
-      const outW = Math.min(1080, sWidth);
+      // Max 1400 px width; no upscaling if original is less than 1400 px
+      const outW = Math.min(MAX_EXPORT_WIDTH, sWidth);
       const outH = Math.round(outW / PORTRAIT_RATIO);
       captureCanvas.width = outW;
       captureCanvas.height = outH;
       const ctx = captureCanvas.getContext('2d');
 
+      // Base mirrored camera photo (no watermarks)
       ctx.save();
       ctx.translate(outW, 0);
       ctx.scale(-1, 1);
       ctx.drawImage(cameraVideo, sx, sy, sWidth, sHeight, 0, 0, outW, outH);
       ctx.restore();
 
-      const base = Math.min(outW, outH);
-      const edgePad = Math.round(base * 0.04);
-      const titleFontSize = Math.max(28, Math.round(base * 0.06));
+      // 1. Top overlay: icon/export-head.webp flush at y = 0, resized to outW
+      if (exportHeadImg.complete && exportHeadImg.naturalWidth > 0) {
+        const headH = Math.round(outW * (exportHeadImg.naturalHeight / exportHeadImg.naturalWidth));
+        ctx.drawImage(exportHeadImg, 0, 0, outW, headH);
+      }
+
+      // 2. Bottom overlay: icon/export-bottom.webp flush at bottom, placed ON TOP of export-head.webp
+      if (exportBottomImg.complete && exportBottomImg.naturalWidth > 0) {
+        const bottomH = Math.round(outW * (exportBottomImg.naturalHeight / exportBottomImg.naturalWidth));
+        ctx.drawImage(exportBottomImg, 0, outH - bottomH, outW, bottomH);
+      }
+
+      // 3. Date (YYYY-MM-DD) in bottom-right corner, white color
+      const dateStr = getTodayDateYYYYMMDD();
+      const dateFontSize = Math.max(20, Math.round(outW * 0.036));
+      const padX = Math.max(16, Math.round(outW * 0.03));
+      const padY = Math.max(12, Math.round(outW * 0.022));
       ctx.save();
-      ctx.font = `700 ${titleFontSize}px Fredoka, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+      ctx.font = `700 ${dateFontSize}px Fredoka, Arial, sans-serif`;
       ctx.fillStyle = '#FFFFFF';
       ctx.textAlign = 'right';
-      ctx.textBaseline = 'top';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-      ctx.shadowBlur = Math.round(titleFontSize * 0.25);
-      ctx.fillText('Sparkle Brush', outW - edgePad, edgePad);
-      ctx.fillText('Champion 🦷', outW - edgePad, edgePad + Math.round(titleFontSize * 1.12));
-      ctx.restore();
-
-      // 2x enlarged bottom-right corner bubbles
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const b = Math.max(72, Math.round(base * 0.22));
-      [
-        { x: outW - edgePad - b * 0.65, y: outH - edgePad - b * 0.62, s: b * 1.4 },
-        { x: outW - edgePad - b * 1.50, y: outH - edgePad - b * 0.42, s: b * 0.95 },
-        { x: outW - edgePad - b * 0.40, y: outH - edgePad - b * 1.52, s: b * 0.85 },
-        { x: outW - edgePad - b * 1.18, y: outH - edgePad - b * 1.15, s: b * 0.65 }
-      ].forEach(item => {
-        ctx.font = `${Math.round(item.s)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
-        ctx.fillText('🫧', item.x, item.y);
-      });
-      ctx.restore();
-
-      const dateStr = getTodayDateYYYYMMDD();
-      const watermarkText = `SparkleBrush ${dateStr}`;
-      const wmFont = Math.max(15, Math.round(base * 0.03));
-      ctx.save();
-      ctx.font = `700 ${wmFont}px Fredoka, Arial, sans-serif`;
-      const tw = ctx.measureText(watermarkText).width;
-      const px = Math.round(wmFont * 0.7);
-      const py = Math.round(wmFont * 0.4);
-      const bw = tw + px * 2;
-      const bh = wmFont + py * 2;
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(edgePad, outH - bh - edgePad, bw, bh, bh / 2);
-      else ctx.rect(edgePad, outH - bh - edgePad, bw, bh);
-      ctx.fill();
-      ctx.fillStyle = '#52cceb';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(watermarkText, edgePad + px, outH - edgePad - bh / 2);
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(dateStr, outW - padX, outH - padY);
       ctx.restore();
 
       const now = new Date();
@@ -1240,9 +1275,9 @@
       const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())} ${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
 
       const dataUrl = captureCanvas.toDataURL('image/jpeg', 0.98);
-      const filename = `SparkleBrush ${stamp}.JPG`;
+      const filename = `SparklingBrush ${stamp}.JPG`;
       capturedPhotos.push({ dataUrl, filename });
-	  
+
       photoCounter.textContent = `${capturedPhotos.length} / 4`;
 
       playShutterSound();
@@ -1328,7 +1363,7 @@
       isRunning = true;
       capturedPhotos = [];
       photoCounter.textContent = '0 / 4';
-      pauseBtn.textContent = '⏸️';
+      setPauseIcon(false);
 
       startScreen.classList.add('hidden');
       tongueScreen.classList.add('hidden');
@@ -1356,10 +1391,8 @@
       timerDisplay.textContent = formatMMSS(remaining);
       totalProgressBar.style.width = `${Math.min(100, (elapsed / TOTAL_SECONDS) * 100)}%`;
 
-      // Fly away big germs progressively with sound effect so all are gone at the end
       updateDirtyOverlay(elapsed, true);
 
-      // Heartbeat countdown effect for the last 10 seconds
       if (remaining <= 10 && remaining > 0) {
         timerDisplay.classList.add('heartbeat-timer');
         timerCard.classList.add('heartbeat-card');
@@ -1446,7 +1479,7 @@
         photoGallery.innerHTML = `
           <div class="bg-white/95 rounded-[2rem] border-8 border-[#FFD54F] px-6 py-6 text-center flex flex-col items-center animate-bob w-full max-h-full justify-center">
             <div class="text-5xl sm:text-7xl mb-2">🌟😁🌟</div>
-            <h2 class="text-2xl sm:text-4xl font-bold text-[#00838F] mb-1.5">Sparkle Brush Champion</h2>
+            <h2 class="text-2xl sm:text-4xl font-bold text-[#00838F] mb-1.5">Sparkling Brush Champion</h2>
             <p class="text-base sm:text-xl text-slate-600 font-semibold">Your teeth are super clean and shiny!</p>
           </div>
         `;
@@ -1503,7 +1536,7 @@
       if (tongueTimeout) { clearTimeout(tongueTimeout); tongueTimeout = null; }
       isRunning = false;
       isPaused = false;
-      pauseBtn.textContent = '⏸️';
+      setPauseIcon(false);
       if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
       clearPendingPhotoTimers();
       clearHeartbeatEffect();
@@ -1530,10 +1563,17 @@
       url.searchParams.set('v', Date.now());
       window.location.replace(url.toString());
     });
-    muteBtn.addEventListener('click', () => { ensureAudio(); isMuted = !isMuted; muteBtn.textContent = isMuted ? '🔇' : '🔊'; });
+    muteBtn.addEventListener('click', () => {
+      ensureAudio();
+      isMuted = !isMuted;
+      if (soundOnIcon && soundOffIcon) {
+        soundOnIcon.classList.toggle('hidden', isMuted);
+        soundOffIcon.classList.toggle('hidden', !isMuted);
+      }
+    });
     pauseBtn.addEventListener('click', () => {
       isPaused = !isPaused;
-      pauseBtn.textContent = isPaused ? '▶️' : '⏸️';
+      setPauseIcon(isPaused);
       if (isPaused) clearHeartbeatEffect();
     });
     homeBtn.addEventListener('click', goHome);
@@ -1550,7 +1590,6 @@
       }
     });
 
-    // Register Service Worker for Android Chrome installability
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
