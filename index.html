@@ -199,31 +199,187 @@
     }
     .polaroid:active { transform: scale(0.98); }
 
+    /* Dirty grime blobs around mirror frame */
+    @keyframes dirtyWiggle {
+      0%, 100% { transform: translate(-50%, -50%) rotate(-6deg) scale(1); }
+      50% { transform: translate(-50%, -50%) rotate(6deg) scale(1.06); }
+    }
+    .dirty-item {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 32px;
+      line-height: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+      animation: dirtyWiggle 2.2s ease-in-out infinite;
+      transition: opacity 0.2s ease;
+    }
+    @media (min-width: 640px) {
+      .dirty-item { font-size: 40px; }
+    }
+    @keyframes dirtyFlyAway {
+      0% {
+        transform: translate(-50%, -50%) scale(1) rotate(0deg);
+        opacity: 1;
+      }
+      22% {
+        transform: translate(calc(-50% + var(--fly-x) * -0.15), calc(-50% + var(--fly-y) * -0.15 - 10px)) scale(1.3) rotate(calc(var(--fly-rot) * -0.25));
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--fly-x)), calc(-50% + var(--fly-y))) scale(0.15) rotate(var(--fly-rot));
+        opacity: 0;
+      }
+    }
+    .dirty-item.flying-away {
+      animation: dirtyFlyAway 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
+    .dirty-item.gone {
+      opacity: 0;
+      visibility: hidden;
+      animation: none;
+    }
+
+    /* Heartbeat countdown effect for final 10 seconds */
+    @keyframes heartbeatPulse {
+      0%   { transform: scale(1); }
+      14%  { transform: scale(1.18); }
+      28%  { transform: scale(1.02); }
+      42%  { transform: scale(1.14); }
+      65%  { transform: scale(1); }
+      100% { transform: scale(1); }
+    }
+    @keyframes heartbeatCard {
+      0%, 65%, 100% {
+        border-color: #FF5252;
+        background-color: rgba(255, 245, 245, 0.98);
+      }
+      14%, 42% {
+        border-color: #FF1744;
+        background-color: rgba(255, 235, 238, 0.98);
+      }
+    }
+    .heartbeat-timer {
+      color: #E53935 !important;
+      display: inline-block;
+      transform-origin: left center;
+      animation: heartbeatPulse 1s ease-in-out infinite;
+    }
+    .heartbeat-card {
+      animation: heartbeatCard 1s ease-in-out infinite;
+    }
+
+    /* Portrait-only rotate screen prompt */
+    #rotateOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(180deg, #E0F7FA 0%, #B2EBF2 55%, #FFF9C4 100%);
+      color: #00838F;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 16px;
+    }
+    @keyframes rotatePhone {
+      0%, 20% { transform: rotate(-90deg); }
+      55%, 80% { transform: rotate(0deg); }
+      100% { transform: rotate(-90deg); }
+    }
+    .phone-rotate-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 68px;
+      height: 110px;
+      border-radius: 16px;
+      border: 6px solid #00838F;
+      background: #FFFFFF;
+      animation: rotatePhone 2.4s ease-in-out infinite;
+      position: relative;
+    }
+    .phone-rotate-icon::after {
+      content: '';
+      position: absolute;
+      bottom: 8px;
+      width: 24px;
+      height: 4px;
+      border-radius: 999px;
+      background: #4DD0E1;
+    }
+    @media (orientation: landscape) {
+      #rotateOverlay {
+        display: flex;
+      }
+      #startScreen, #brushingScreen, #tongueScreen, #celebrationScreen {
+        visibility: hidden;
+      }
+    }
+
+    /* Zone change attention animations */
+    @keyframes zoneNameHeartbeat {
+      0%   { transform: scale(1); }
+      20%  { transform: scale(1.22); }
+      40%  { transform: scale(0.98); }
+      60%  { transform: scale(1.18); }
+      80%  { transform: scale(1.0); }
+      100% { transform: scale(1); }
+    }
+    .zone-name-heartbeat {
+      display: inline-block;
+      transform-origin: center;
+      animation: zoneNameHeartbeat 0.65s ease-in-out 3;
+    }
+
+    @keyframes guideCardFlash {
+      0%, 100% {
+        background-color: rgba(255, 255, 255, 0.95);
+        border-color: #FFFFFF;
+      }
+      50% {
+        background-color: #FFF59D;
+        border-color: #FF7043;
+      }
+    }
+    .guide-card-flash {
+      animation: guideCardFlash 0.42s ease-in-out 4;
+    }
+
     .safe-pad {
       padding:
-        calc(10px + env(safe-area-inset-top, 0px))
-        calc(12px + env(safe-area-inset-right, 0px))
-        calc(10px + env(safe-area-inset-bottom, 0px))
-        calc(12px + env(safe-area-inset-left, 0px));
+        max(52px, calc(16px + env(safe-area-inset-top, 0px)))
+        calc(10px + env(safe-area-inset-right, 0px))
+        max(10px, calc(8px + env(safe-area-inset-bottom, 0px)))
+        calc(10px + env(safe-area-inset-left, 0px));
     }
   </style>
 </head>
 <body class="relative overflow-hidden">
+
+  <!-- Portrait-only Rotate Prompt -->
+  <div id="rotateOverlay" role="alert" aria-live="assertive">
+    <div class="phone-rotate-icon">
+      <span class="text-3xl">🦷</span>
+    </div>
+    <h2 class="text-2xl sm:text-3xl font-bold text-[#00838F]">Please rotate your screen</h2>
+    <p class="text-sm sm:text-base font-medium text-slate-600 max-w-sm">
+      SparkleBrush is designed for portrait (vertical) view only.
+    </p>
+  </div>
 
   <div id="bubblesContainer" class="absolute inset-0 overflow-hidden pointer-events-none z-0"></div>
 
   <!-- =========================================================
        SCREEN 1: VERTICAL START SCREEN
        ========================================================= -->
-  <section id="startScreen" class="relative z-10 w-full h-full flex flex-col items-center justify-center safe-pad overflow-y-auto gap-3">
-    <div class="bg-white/95 backdrop-blur-md rounded-[2rem] border-4 border-white w-full max-w-xl px-6 py-7 flex flex-col items-center text-center gap-4">
+  <section id="startScreen" class="relative z-10 w-full h-full flex flex-col items-center justify-center safe-pad overflow-hidden">
+    <div class="bg-white/95 backdrop-blur-md rounded-[2rem] border-4 border-white w-full max-w-xl px-5 py-5 sm:px-6 sm:py-6 flex flex-col items-center text-center gap-3 max-h-full justify-between">
 
-      <span class="inline-block bg-[#FFD54F] text-[#5D4037] font-bold text-xs sm:text-sm uppercase tracking-wider px-4 py-1 rounded-full">
-        Your Teeth Cleansing Buddy
-      </span>
-
-      <div class="animate-bob">
-        <svg id="startMascotSvg" class="w-40 h-40 sm:w-56 sm:h-56 md:w-64 md:h-64" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+      <div class="animate-bob shrink-0">
+        <svg id="startMascotSvg" class="w-36 h-36 sm:w-52 sm:h-52 md:w-60 md:h-60" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
           <g class="sparkle-pulse"><path d="M35 55 L40 40 L45 55 L60 60 L45 65 L40 80 L35 65 L20 60 Z" fill="#FFD54F"/></g>
           <g class="sparkle-pulse" style="animation-delay: 0.4s"><path d="M180 42 L184 30 L188 42 L200 46 L188 50 L184 62 L180 50 L168 46 Z" fill="#4DD0E1"/></g>
           <g class="sparkle-pulse" style="animation-delay: 0.8s"><circle cx="185" cy="140" r="8" fill="#FF8A65"/></g>
@@ -244,31 +400,31 @@
         </svg>
       </div>
 
-      <div class="bg-[#E0F7FA] text-[#00838F] font-bold px-5 py-2 rounded-full text-xl sm:text-2xl">
+      <div class="bg-[#E0F7FA] text-[#00838F] font-bold px-5 py-1.5 rounded-full text-lg sm:text-2xl shrink-0">
         2-Minute Guided Timer
       </div>
 
-      <h1 class="text-4xl sm:text-6xl font-bold text-[#00838F] leading-tight">
+      <h1 class="text-[2.55rem] sm:text-7xl font-bold text-[#00838F] leading-[1.06] tracking-tight shrink-0">
         SparkleBrush <span class="text-[#FF7043]">Adventure !</span>
       </h1>
 
-      <button id="startBtn" class="btn-start w-full max-w-sm px-8 py-4 rounded-full text-white text-2xl sm:text-3xl font-bold tracking-wide flex items-center justify-center gap-3 cursor-pointer">
+      <button id="startBtn" class="btn-start w-full max-w-sm px-8 py-3.5 rounded-full text-white text-2xl sm:text-3xl font-bold tracking-wide flex items-center justify-center gap-3 cursor-pointer shrink-0">
         <span>START BRUSHING</span>
         <span>🪥</span>
       </button>
 
-      <p class="text-base sm:text-lg text-slate-500 font-medium leading-snug">
+      <p class="text-[11px] sm:text-xs text-slate-400 font-medium leading-snug shrink-0">
         Enable your camera for mirror view and fun photos.<br/>
         No camera? We'll play a brushing animation!
       </p>
 
       <!-- Small Refresh & Update button + Version text -->
-      <div class="w-full pt-2 mt-1 border-t border-slate-100 flex flex-col items-center gap-1.5">
+      <div class="w-full pt-2 border-t border-slate-100 flex flex-col items-center gap-1.5 shrink-0">
         <button id="refreshAppBtn" type="button" class="text-xs sm:text-sm font-bold text-[#00838F] bg-[#E0F7FA] border border-[#B2EBF2] rounded-full px-3.5 py-1 flex items-center gap-1.5 cursor-pointer">
-                    <span>Refresh &amp; Update</span>
+          <span>Refresh &amp; Update</span>
         </button>
         <div id="versionText" class="text-[11px] sm:text-xs text-slate-400 font-medium">
-          Version 2026-12-28 17:40 HKT
+          Version 2026-12-29 10:53 HKT
         </div>
       </div>
     </div>
@@ -346,8 +502,11 @@
         </g>
       </svg>
 
+      <!-- Dirty stuffs surrounding the mirror frame (fly away as user brushes) -->
+      <div id="dirtyOverlay" class="absolute inset-0 pointer-events-none z-20 overflow-visible rounded-[1.25rem]"></div>
+
       <!-- Photo Counter -->
-      <div id="photoCounterBadge" class="absolute bottom-3 right-3 bg-black/60 text-white font-bold text-sm sm:text-base px-3 py-1 rounded-full flex items-center gap-1.5 border border-white/50">
+      <div id="photoCounterBadge" class="absolute bottom-3 right-3 z-20 bg-black/60 text-white font-bold text-sm sm:text-base px-3 py-1 rounded-full flex items-center gap-1.5 border border-white/50">
         <span>📸</span>
         <span id="photoCounter">0 / 4</span>
       </div>
@@ -365,7 +524,7 @@
     </div>
 
     <!-- MIDDLE: Countdown Timer + Progress Bar -->
-    <div class="bg-white/95 rounded-2xl px-4 py-2.5 border-4 border-[#FFD54F] flex items-center justify-between gap-3 shrink-0">
+    <div id="timerCard" class="bg-white/95 rounded-2xl px-4 py-2.5 border-4 border-[#FFD54F] flex items-center justify-between gap-3 shrink-0 transition-colors">
       <div>
         <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Time Left</div>
         <div id="timerDisplay" class="text-4xl sm:text-5xl font-bold text-[#00838F] tabular-nums leading-none">
@@ -382,8 +541,8 @@
     </div>
 
     <!-- BOTTOM STAGE: Animated Mouth Guide -->
-    <div class="flex-1 min-h-0 bg-white/95 rounded-[1.75rem] p-3 border-4 border-white flex flex-col items-center justify-between">
-      <div class="w-full bg-[#E0F7FA] rounded-2xl px-3 py-1.5 flex items-center justify-center gap-2 border-2 border-[#B2EBF2] shrink-0">
+    <div id="guideCard" class="flex-1 min-h-0 bg-white/95 rounded-[1.75rem] p-2.5 sm:p-3 border-4 border-white flex flex-col items-center justify-between">
+      <div class="w-full bg-[#E0F7FA] rounded-2xl px-3 py-1.5 flex items-center justify-center gap-2 border-2 border-[#B2EBF2] shrink-0 overflow-hidden">
         <span id="zoneEmoji" class="text-3xl sm:text-4xl leading-none">⬆️</span>
         <h2 id="zoneTitle" class="text-2xl sm:text-4xl font-bold text-[#00838F] leading-none whitespace-nowrap truncate">
           Top <span class="word-front">front</span>
@@ -445,28 +604,33 @@
   <!-- =========================================================
        SCREEN 3: VERTICAL CELEBRATION & PHOTO GALLERY
        ========================================================= -->
-  <section id="celebrationScreen" class="hidden relative z-10 w-full h-full flex flex-col items-center justify-between gap-3 safe-pad overflow-y-auto">
+  <section id="celebrationScreen" class="hidden relative z-10 w-full h-full flex flex-col items-center justify-between gap-2 safe-pad overflow-hidden">
     <canvas id="confettiCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-20"></canvas>
 
-    <div class="relative z-30 w-full max-w-xl bg-white/95 backdrop-blur-md px-5 py-3 rounded-3xl border-4 border-[#FFD54F] flex items-center justify-center gap-3 shrink-0">
-      <div class="text-3xl sm:text-4xl animate-bounce">🏆</div>
+    <div class="relative z-30 w-full max-w-xl bg-white/95 backdrop-blur-md px-4 py-2 rounded-3xl border-4 border-[#FFD54F] flex items-center justify-center gap-2.5 shrink-0">
+      <div class="text-2xl sm:text-4xl animate-bounce">🏆</div>
       <div class="text-center">
-        <h1 class="text-2xl sm:text-4xl font-bold text-[#00838F] leading-tight">SPARKLING CLEAN</h1>
-        <p class="text-lg sm:text-2xl text-slate-600 font-semibold">Well Done!</p>
+        <h1 class="text-xl sm:text-3xl font-bold text-[#00838F] leading-tight">SPARKLING CLEAN</h1>
+        <p class="text-sm sm:text-lg text-slate-600 font-semibold leading-tight">Well Done!</p>
       </div>
-      <div class="text-3xl sm:text-4xl animate-bounce" style="animation-delay: 0.2s">⭐</div>
+      <div class="text-2xl sm:text-4xl animate-bounce" style="animation-delay: 0.2s">⭐</div>
     </div>
 
-    <div id="photoGallery" class="relative z-30 w-full max-w-2xl flex-1 grid grid-cols-2 gap-3 sm:gap-4 content-center min-h-0"></div>
+    <div id="photoGallery" class="relative z-30 w-full max-w-md flex-1 grid grid-cols-2 grid-rows-2 gap-2 content-start items-center min-h-0 overflow-hidden"></div>
 
-    <div class="relative z-30 w-full max-w-xl flex flex-col sm:flex-row items-center justify-center gap-3 pb-1 shrink-0">
-      <button id="downloadAllBtn" class="btn-bouncy btn-mint w-full sm:w-auto px-8 py-3.5 rounded-full text-xl sm:text-2xl font-bold flex items-center justify-center gap-2 cursor-pointer">
+    <!-- Quote between photos/pop-up and bottom buttons -->
+    <blockquote class="relative z-30 w-full max-w-xl bg-white/90 backdrop-blur-sm border-2 border-[#B2EBF2] rounded-2xl px-3.5 py-1.5 text-center text-xs sm:text-sm text-[#00838F] leading-snug shrink-0">
+      <strong class="font-bold">Your teeth are white like newly sheared sheep just coming from their bath.</strong> <span class="font-normal text-[#006064]">- Song of Songs 4:2</span>
+    </blockquote>
+
+    <div class="relative z-30 w-full max-w-xl flex flex-col sm:flex-row items-center justify-center gap-2 pb-0.5 shrink-0">
+      <button id="downloadAllBtn" class="btn-bouncy btn-mint w-full sm:w-auto px-6 py-2.5 rounded-full text-base sm:text-xl font-bold flex items-center justify-center gap-2 cursor-pointer">
         <span>💾</span>
-        <span>DOWNLOAD Photos</span>
+        <span>Download Photos</span>
       </button>
-      <button id="brushAgainBtn" class="btn-start w-full sm:w-auto px-8 py-3.5 rounded-full text-white text-xl sm:text-2xl font-bold flex items-center justify-center gap-2 cursor-pointer">
+      <button id="brushAgainBtn" class="btn-start w-full sm:w-auto px-6 py-2.5 rounded-full text-white text-base sm:text-xl font-bold flex items-center justify-center gap-2 cursor-pointer">
         <span>🔄</span>
-        <span>BRUSH Again</span>
+        <span>Sparkle Brush Again</span>
       </button>
     </div>
   </section>
@@ -529,18 +693,111 @@
     const cheeseToast = document.getElementById('cheeseToast');
     const photoCounterBadge = document.getElementById('photoCounterBadge');
     const photoCounter = document.getElementById('photoCounter');
+    const dirtyOverlay = document.getElementById('dirtyOverlay');
+    const timerCard = document.getElementById('timerCard');
     const timerDisplay = document.getElementById('timerDisplay');
     const zoneTimeLabel = document.getElementById('zoneTimeLabel');
     const totalProgressBar = document.getElementById('totalProgressBar');
     const zonePills = document.getElementById('zonePills');
     const zoneEmoji = document.getElementById('zoneEmoji');
     const zoneTitle = document.getElementById('zoneTitle');
+    const guideCard = document.getElementById('guideCard');
     const zoneSwitchSec = document.getElementById('zoneSwitchSec');
     const animatedBrush = document.getElementById('animatedBrush');
     const photoGallery = document.getElementById('photoGallery');
     const downloadAllBtn = document.getElementById('downloadAllBtn');
     const brushAgainBtn = document.getElementById('brushAgainBtn');
     const confettiCanvas = document.getElementById('confettiCanvas');
+
+    let celebrationMusicInterval = null;
+    let celebrationApplauseInterval = null;
+    let celebrationStep = 0;
+
+    // Many big germ emojis 🦠 surrounding the mirror frame perimeter
+    const DIRTY_SPECS = [
+      // Top edge
+      { x: 6, y: 7, s: 1.15, fx: -110, fy: -110, rot: -180 },
+      { x: 18, y: 5, s: 1.0, fx: -70, fy: -120, rot: 160 },
+      { x: 30, y: 6, s: 1.25, fx: -35, fy: -130, rot: -200 },
+      { x: 43, y: 5, s: 1.05, fx: -15, fy: -135, rot: 150 },
+      { x: 57, y: 5, s: 1.2, fx: 20, fy: -130, rot: -170 },
+      { x: 70, y: 6, s: 1.0, fx: 45, fy: -125, rot: 190 },
+      { x: 82, y: 5, s: 1.22, fx: 75, fy: -115, rot: -150 },
+      { x: 94, y: 7, s: 1.12, fx: 110, fy: -110, rot: 180 },
+      // Right edge
+      { x: 95, y: 20, s: 1.2, fx: 130, fy: -60, rot: 180 },
+      { x: 96, y: 34, s: 1.05, fx: 135, fy: -20, rot: -160 },
+      { x: 95, y: 48, s: 1.28, fx: 140, fy: 10, rot: 210 },
+      { x: 96, y: 62, s: 1.08, fx: 135, fy: 35, rot: -190 },
+      { x: 95, y: 76, s: 1.18, fx: 130, fy: 70, rot: 165 },
+      { x: 94, y: 90, s: 1.1, fx: 115, fy: 110, rot: -175 },
+      // Bottom edge
+      { x: 82, y: 95, s: 1.22, fx: 75, fy: 125, rot: -180 },
+      { x: 69, y: 95, s: 1.05, fx: 45, fy: 135, rot: 165 },
+      { x: 56, y: 96, s: 1.25, fx: 15, fy: 140, rot: -200 },
+      { x: 43, y: 96, s: 1.08, fx: -15, fy: 135, rot: 180 },
+      { x: 30, y: 95, s: 1.2, fx: -45, fy: 130, rot: -170 },
+      { x: 17, y: 95, s: 1.06, fx: -80, fy: 120, rot: 195 },
+      { x: 6, y: 91, s: 1.16, fx: -115, fy: 110, rot: -185 },
+      // Left edge
+      { x: 5, y: 77, s: 1.22, fx: -130, fy: 60, rot: -175 },
+      { x: 4, y: 63, s: 1.04, fx: -140, fy: 25, rot: 165 },
+      { x: 5, y: 49, s: 1.26, fx: -140, fy: -5, rot: -195 },
+      { x: 4, y: 35, s: 1.08, fx: -135, fy: -35, rot: 185 },
+      { x: 5, y: 21, s: 1.2, fx: -125, fy: -75, rot: -165 },
+      // Inner-corner big germs
+      { x: 14, y: 15, s: 0.96, fx: -100, fy: -105, rot: -210 },
+      { x: 86, y: 15, s: 0.98, fx: 100, fy: -105, rot: 220 }
+    ];
+    let dirtyEls = [];
+    let dirtyRemovedCount = 0;
+
+    function buildDirtyOverlay() {
+      if (!dirtyOverlay) return;
+      dirtyOverlay.innerHTML = '';
+      dirtyRemovedCount = 0;
+      const order = DIRTY_SPECS.map((_, idx) => idx).sort(() => Math.random() - 0.5);
+      dirtyEls = DIRTY_SPECS.map((spec, idx) => {
+        const el = document.createElement('span');
+        el.className = 'dirty-item';
+        el.textContent = '🦠';
+        el.style.left = `${spec.x}%`;
+        el.style.top = `${spec.y}%`;
+        el.style.fontSize = `calc(${Math.round(32 * spec.s)}px)`;
+        el.style.animationDelay = `${-(idx * 0.27) % 2}s`;
+        el.style.setProperty('--fly-x', `${spec.fx}px`);
+        el.style.setProperty('--fly-y', `${spec.fy}px`);
+        el.style.setProperty('--fly-rot', `${spec.rot}deg`);
+        dirtyOverlay.appendChild(el);
+        return el;
+      });
+      dirtyOverlay.dataset.order = JSON.stringify(order);
+    }
+
+    function updateDirtyOverlay(elapsedSec, withSound = true) {
+      if (!dirtyOverlay || dirtyEls.length === 0) return;
+      const order = JSON.parse(dirtyOverlay.dataset.order || '[]');
+      const targetRemoved = Math.min(dirtyEls.length, Math.floor((elapsedSec / (TOTAL_SECONDS - 2)) * dirtyEls.length));
+      let popped = 0;
+      while (dirtyRemovedCount < targetRemoved) {
+        const idx = order[dirtyRemovedCount];
+        const el = dirtyEls[idx];
+        if (el && !el.classList.contains('flying-away') && !el.classList.contains('gone')) {
+          el.classList.add('flying-away');
+          if (withSound) {
+            setTimeout(() => playGermFlySound(), popped * 65);
+          }
+          setTimeout(() => el.classList.add('gone'), 740);
+          popped++;
+        }
+        dirtyRemovedCount++;
+      }
+    }
+
+    function clearHeartbeatEffect() {
+      timerDisplay.classList.remove('heartbeat-timer');
+      timerCard.classList.remove('heartbeat-card');
+    }
 
     function formatZoneTitleHTML(title) {
       return title
@@ -601,7 +858,39 @@
       } catch (e) {}
     }
 
-    const MELODY_NOTES = [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33, 523.25, 659.25, 783.99, 1046.50, 880.00, 783.99, 659.25, 0];
+    function playNoiseBurst(duration, volume = 0.18, filterFreq = 2600) {
+      if (!audioCtx || isMuted) return;
+      try {
+        const sampleCount = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
+        const buffer = audioCtx.createBuffer(1, sampleCount, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < sampleCount; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount);
+        }
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(filterFreq, audioCtx.currentTime);
+        filter.Q.setValueAtTime(1.4, audioCtx.currentTime);
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        source.start();
+      } catch (e) {}
+    }
+
+    // Light, bouncy, upbeat melody (faster eighth-note groove)
+    const MELODY_NOTES = [
+      523.25, 659.25, 783.99, 1046.50, 880.00, 783.99, 659.25, 0,
+      587.33, 698.46, 880.00, 987.77,  783.99, 659.25, 587.33, 0,
+      523.25, 783.99, 659.25, 1046.50, 880.00, 1046.50, 1174.66, 0,
+      1046.50, 880.00, 783.99, 659.25, 783.99, 523.25, 0, 0
+    ];
+    const BASS_NOTES = [261.63, 0, 196.00, 0, 293.66, 0, 220.00, 0, 261.63, 0, 196.00, 0, 246.94, 0, 196.00, 0];
 
     function startBackgroundMusic() {
       stopBackgroundMusic();
@@ -610,11 +899,20 @@
         if (!isRunning || isPaused) return;
         const note = MELODY_NOTES[musicStep % MELODY_NOTES.length];
         if (note > 0) {
-          playTone(note, 0.24, 'triangle', 0.08);
-          if (musicStep % 4 === 0) playTone(note / 2, 0.35, 'sine', 0.05);
+          playTone(note, 0.14, 'triangle', 0.085);
+          if (musicStep % 2 === 0) playTone(note * 2, 0.07, 'sine', 0.025);
+        }
+        // Bouncy light oom-pah bass
+        if (musicStep % 2 === 0) {
+          const bass = BASS_NOTES[(musicStep / 2) % BASS_NOTES.length];
+          if (bass > 0) playTone(bass, 0.16, 'sine', 0.06);
+        }
+        // Soft off-beat shaker/tick for upbeat rhythm
+        if (musicStep % 2 === 1) {
+          playNoiseBurst(0.03, 0.028, 5200);
         }
         musicStep++;
-      }, 320);
+      }, 190);
     }
 
     function stopBackgroundMusic() {
@@ -631,14 +929,100 @@
     }
 
     function playCountdownBeep() { playTone(880, 0.1, 'sine', 0.14); }
+
     function playShutterSound() {
-      playTone(1200, 0.05, 'square', 0.12);
-      setTimeout(() => playTone(800, 0.08, 'triangle', 0.1), 50);
+      ensureAudio();
+      // Mechanical camera shutter click + snap + happy sparkle chime
+      playNoiseBurst(0.055, 0.28, 2800);
+      playTone(1800, 0.025, 'square', 0.12);
+      setTimeout(() => {
+        playNoiseBurst(0.07, 0.22, 1600);
+        playTone(920, 0.035, 'triangle', 0.1);
+      }, 55);
+      setTimeout(() => playTone(1318.5, 0.12, 'sine', 0.08), 115);
     }
+
+    function playHeartbeat(intensity = 1) {
+      ensureAudio();
+      const vol = Math.min(0.28, 0.16 * intensity);
+      // Lub
+      playTone(88, 0.11, 'sine', vol);
+      // Dub
+      setTimeout(() => playTone(70, 0.13, 'sine', vol * 0.85), 140);
+    }
+
+    function playGermFlySound() {
+      if (!audioCtx || isMuted) return;
+      try {
+        // Playful cartoon upward "bloop/whoosh" pop when a germ flies away
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.11);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+        // Tiny sparkle pop overtone
+        playTone(1320, 0.06, 'triangle', 0.06);
+      } catch (e) {}
+    }
+
     function playCelebrationFanfare() {
       [[523.25, 0], [659.25, 130], [783.99, 260], [1046.50, 420], [783.99, 600], [1046.50, 740]].forEach(([f, d]) => {
         setTimeout(() => playTone(f, 0.45, 'triangle', 0.18), d);
       });
+    }
+
+    const CELEBRATION_MELODY = [
+      523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50, 1174.66, 1318.51,
+      1046.50, 880.00, 987.77, 1046.50, 783.99, 0, 1046.50, 0
+    ];
+
+    function startCelebrationAudio() {
+      stopCelebrationAudio();
+      ensureAudio();
+      playCelebrationFanfare();
+
+      // Joyful looping celebratory music
+      celebrationStep = 0;
+      celebrationMusicInterval = setInterval(() => {
+        const note = CELEBRATION_MELODY[celebrationStep % CELEBRATION_MELODY.length];
+        if (note > 0) {
+          playTone(note, 0.2, 'triangle', 0.09);
+          if (celebrationStep % 2 === 0) playTone(note / 2, 0.24, 'sine', 0.055);
+        }
+        celebrationStep++;
+      }, 240);
+
+      // Synthesized cheering applause (overlapping warm hand-clap bursts)
+      let applauseTick = 0;
+      celebrationApplauseInterval = setInterval(() => {
+        const bursts = applauseTick < 24 ? 3 : 2;
+        for (let i = 0; i < bursts; i++) {
+          setTimeout(() => {
+            const freq = 1050 + Math.random() * 1400;
+            const vol = (applauseTick < 24 ? 0.085 : 0.05) * (0.65 + Math.random() * 0.55);
+            playNoiseBurst(0.045 + Math.random() * 0.035, vol, freq);
+          }, Math.floor(Math.random() * 110));
+        }
+        applauseTick++;
+      }, 120);
+    }
+
+    function stopCelebrationAudio() {
+      if (celebrationMusicInterval) {
+        clearInterval(celebrationMusicInterval);
+        celebrationMusicInterval = null;
+      }
+      if (celebrationApplauseInterval) {
+        clearInterval(celebrationApplauseInterval);
+        celebrationApplauseInterval = null;
+      }
     }
 
     async function initCamera() {
@@ -773,17 +1157,33 @@
 
       const vw = cameraVideo.videoWidth;
       const vh = cameraVideo.videoHeight;
-      captureCanvas.width = vw;
-      captureCanvas.height = vh;
+
+      // Force portrait/vertical 3:4 photo capture and export (center-cropped, never stretched)
+      const PORTRAIT_RATIO = 3 / 4;
+      let sx = 0, sy = 0, sWidth = vw, sHeight = vh;
+      if (vw / vh > PORTRAIT_RATIO) {
+        sHeight = vh;
+        sWidth = Math.round(vh * PORTRAIT_RATIO);
+        sx = Math.round((vw - sWidth) / 2);
+      } else {
+        sWidth = vw;
+        sHeight = Math.round(vw / PORTRAIT_RATIO);
+        sy = Math.round((vh - sHeight) / 2);
+      }
+
+      const outW = Math.min(1080, sWidth);
+      const outH = Math.round(outW / PORTRAIT_RATIO);
+      captureCanvas.width = outW;
+      captureCanvas.height = outH;
       const ctx = captureCanvas.getContext('2d');
 
       ctx.save();
-      ctx.translate(vw, 0);
+      ctx.translate(outW, 0);
       ctx.scale(-1, 1);
-      ctx.drawImage(cameraVideo, 0, 0, vw, vh);
+      ctx.drawImage(cameraVideo, sx, sy, sWidth, sHeight, 0, 0, outW, outH);
       ctx.restore();
 
-      const base = Math.min(vw, vh);
+      const base = Math.min(outW, outH);
       const edgePad = Math.round(base * 0.04);
       const titleFontSize = Math.max(28, Math.round(base * 0.06));
       ctx.save();
@@ -793,19 +1193,20 @@
       ctx.textBaseline = 'top';
       ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
       ctx.shadowBlur = Math.round(titleFontSize * 0.25);
-      ctx.fillText('Sparkling', vw - edgePad, edgePad);
-      ctx.fillText('Clean 🦷', vw - edgePad, edgePad + Math.round(titleFontSize * 1.12));
+      ctx.fillText('Sparkle Brush', outW - edgePad, edgePad);
+      ctx.fillText('Champion 🦷', outW - edgePad, edgePad + Math.round(titleFontSize * 1.12));
       ctx.restore();
 
+      // 2x enlarged bottom-right corner bubbles
       ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const b = Math.max(36, Math.round(base * 0.11));
+      const b = Math.max(72, Math.round(base * 0.22));
       [
-        { x: vw - edgePad - b * 0.9, y: vh - edgePad - b * 0.9, s: b * 1.4 },
-        { x: vw - edgePad - b * 2.1, y: vh - edgePad - b * 0.6, s: b * 0.95 },
-        { x: vw - edgePad - b * 0.5, y: vh - edgePad - b * 2.1, s: b * 0.85 },
-        { x: vw - edgePad - b * 1.6, y: vh - edgePad - b * 1.6, s: b * 0.65 }
+        { x: outW - edgePad - b * 0.65, y: outH - edgePad - b * 0.62, s: b * 1.4 },
+        { x: outW - edgePad - b * 1.50, y: outH - edgePad - b * 0.42, s: b * 0.95 },
+        { x: outW - edgePad - b * 0.40, y: outH - edgePad - b * 1.52, s: b * 0.85 },
+        { x: outW - edgePad - b * 1.18, y: outH - edgePad - b * 1.15, s: b * 0.65 }
       ].forEach(item => {
         ctx.font = `${Math.round(item.s)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
         ctx.fillText('🫧', item.x, item.y);
@@ -824,13 +1225,13 @@
       const bh = wmFont + py * 2;
       ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(edgePad, vh - bh - edgePad, bw, bh, bh / 2);
-      else ctx.rect(edgePad, vh - bh - edgePad, bw, bh);
+      if (ctx.roundRect) ctx.roundRect(edgePad, outH - bh - edgePad, bw, bh, bh / 2);
+      else ctx.rect(edgePad, outH - bh - edgePad, bw, bh);
       ctx.fill();
       ctx.fillStyle = '#52cceb';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(watermarkText, edgePad + px, vh - edgePad - bh / 2);
+      ctx.fillText(watermarkText, edgePad + px, outH - edgePad - bh / 2);
       ctx.restore();
 
       const dataUrl = captureCanvas.toDataURL('image/jpeg', 0.98);
@@ -866,7 +1267,25 @@
       return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     }
 
-    function updateZoneUI(zoneIdx) {
+    function triggerZoneAttention() {
+      if (zoneTitle) {
+        zoneTitle.classList.remove('zone-name-heartbeat');
+        void zoneTitle.offsetWidth;
+        zoneTitle.classList.add('zone-name-heartbeat');
+      }
+      if (guideCard) {
+        guideCard.classList.remove('guide-card-flash');
+        void guideCard.offsetWidth;
+        guideCard.classList.add('guide-card-flash');
+      }
+    }
+
+    function clearZoneAttention() {
+      if (zoneTitle) zoneTitle.classList.remove('zone-name-heartbeat');
+      if (guideCard) guideCard.classList.remove('guide-card-flash');
+    }
+
+    function updateZoneUI(zoneIdx, animateAttention = false) {
       const z = ZONES[zoneIdx];
       zoneEmoji.textContent = z.emoji;
       zoneTitle.innerHTML = formatZoneTitleHTML(z.title);
@@ -885,11 +1304,18 @@
         }
       }
       animatedBrush.setAttribute('class', z.anim);
+
+      if (animateAttention) {
+        triggerZoneAttention();
+      }
     }
 
     function startSession() {
       ensureAudio();
       clearPendingPhotoTimers();
+      clearHeartbeatEffect();
+      clearZoneAttention();
+      stopCelebrationAudio();
       elapsed = 0;
       currentZone = 0;
       isPaused = false;
@@ -903,7 +1329,8 @@
       celebrationScreen.classList.add('hidden');
       brushingScreen.classList.remove('hidden');
 
-      updateZoneUI(0);
+      buildDirtyOverlay();
+      updateZoneUI(0, false);
       timerDisplay.textContent = formatMMSS(TOTAL_SECONDS);
       totalProgressBar.style.width = '0%';
       zoneSwitchSec.textContent = ZONE_DURATION;
@@ -922,6 +1349,19 @@
       const remaining = Math.max(0, TOTAL_SECONDS - elapsed);
       timerDisplay.textContent = formatMMSS(remaining);
       totalProgressBar.style.width = `${Math.min(100, (elapsed / TOTAL_SECONDS) * 100)}%`;
+
+      // Fly away big germs progressively with sound effect so all are gone at the end
+      updateDirtyOverlay(elapsed, true);
+
+      // Heartbeat countdown effect for the last 10 seconds
+      if (remaining <= 10 && remaining > 0) {
+        timerDisplay.classList.add('heartbeat-timer');
+        timerCard.classList.add('heartbeat-card');
+        const intensity = remaining <= 3 ? 1.5 : 1 + (10 - remaining) * 0.04;
+        playHeartbeat(intensity);
+      } else {
+        clearHeartbeatEffect();
+      }
 
       if (!isDemoMode) {
         for (let i = 0; i < PHOTO_TIMES.length; i++) {
@@ -945,7 +1385,7 @@
         const newZone = Math.min(ZONES.length - 1, Math.floor(elapsed / ZONE_DURATION));
         if (newZone !== currentZone) {
           currentZone = newZone;
-          updateZoneUI(currentZone);
+          updateZoneUI(currentZone, true);
           playZoneChime();
         }
         zoneSwitchSec.textContent = ZONE_DURATION - (elapsed % ZONE_DURATION);
@@ -958,6 +1398,8 @@
       isRunning = false;
       if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
       clearPendingPhotoTimers();
+      clearHeartbeatEffect();
+      clearZoneAttention();
       stopBackgroundMusic();
       stopCamera();
 
@@ -975,6 +1417,8 @@
       if (tongueTimeout) { clearTimeout(tongueTimeout); tongueTimeout = null; }
       isRunning = false;
       if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      clearHeartbeatEffect();
+      clearZoneAttention();
       stopBackgroundMusic();
       stopCamera();
 
@@ -983,7 +1427,7 @@
       celebrationScreen.classList.remove('hidden');
 
       renderGallery();
-      playCelebrationFanfare();
+      startCelebrationAudio();
       startConfetti();
     }
 
@@ -992,23 +1436,23 @@
 
       if (isDemoMode || capturedPhotos.length === 0) {
         downloadAllBtn.classList.add('hidden');
-        photoGallery.className = 'relative z-30 w-full max-w-lg flex-1 flex items-center justify-center min-h-0';
+        photoGallery.className = 'relative z-30 w-full max-w-lg flex-1 flex items-center justify-center min-h-0 overflow-hidden';
         photoGallery.innerHTML = `
-          <div class="bg-white/95 rounded-[2rem] border-8 border-[#FFD54F] px-8 py-10 text-center flex flex-col items-center animate-bob w-full">
-            <div class="text-6xl sm:text-7xl mb-3">🌟😁🌟</div>
-            <h2 class="text-3xl sm:text-4xl font-bold text-[#00838F] mb-2">Super Brushing Champion!</h2>
-            <p class="text-lg sm:text-2xl text-slate-600 font-semibold">Your teeth are super clean and shiny!</p>
+          <div class="bg-white/95 rounded-[2rem] border-8 border-[#FFD54F] px-6 py-6 text-center flex flex-col items-center animate-bob w-full max-h-full justify-center">
+            <div class="text-5xl sm:text-7xl mb-2">🌟😁🌟</div>
+            <h2 class="text-2xl sm:text-4xl font-bold text-[#00838F] mb-1.5">Sparkle Brush Champion</h2>
+            <p class="text-base sm:text-xl text-slate-600 font-semibold">Your teeth are super clean and shiny!</p>
           </div>
         `;
         return;
       }
 
       downloadAllBtn.classList.remove('hidden');
-      photoGallery.className = 'relative z-30 w-full max-w-2xl flex-1 grid grid-cols-2 gap-3 sm:gap-4 content-center min-h-0';
-      capturedPhotos.forEach((p, idx) => {
+      photoGallery.className = 'relative z-30 w-full max-w-md flex-1 grid grid-cols-2 grid-rows-2 gap-2 content-center items-center justify-items-center min-h-0 overflow-hidden';
+      capturedPhotos.slice(0, 4).forEach((p, idx) => {
         const card = document.createElement('div');
-        card.className = 'polaroid cursor-pointer flex items-center justify-center';
-        card.innerHTML = `<img src="${p.dataUrl}" alt="Brushing Photo ${idx + 1}" class="w-full h-36 sm:h-48 md:h-56 object-cover rounded-lg border border-[#E0F7FA]" />`;
+        card.className = 'polaroid cursor-pointer flex items-center justify-center h-full max-h-full aspect-[3/4] overflow-hidden';
+        card.innerHTML = `<img src="${p.dataUrl}" alt="Brushing Photo ${idx + 1}" class="w-full h-full object-cover rounded-lg border border-[#E0F7FA]" />`;
         card.addEventListener('click', () => triggerDownload(p.dataUrl, p.filename));
         photoGallery.appendChild(card);
       });
@@ -1049,6 +1493,25 @@
       if (confettiAnimFrame) { cancelAnimationFrame(confettiAnimFrame); confettiAnimFrame = null; }
     }
 
+    function goHome() {
+      if (tongueTimeout) { clearTimeout(tongueTimeout); tongueTimeout = null; }
+      isRunning = false;
+      isPaused = false;
+      pauseBtn.textContent = '⏸️';
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      clearPendingPhotoTimers();
+      clearHeartbeatEffect();
+      clearZoneAttention();
+      stopBackgroundMusic();
+      stopCelebrationAudio();
+      stopCamera();
+      stopConfetti();
+      brushingScreen.classList.add('hidden');
+      tongueScreen.classList.add('hidden');
+      celebrationScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+    }
+
     startBtn.addEventListener('click', startSession);
     refreshAppBtn.addEventListener('click', async () => {
       try {
@@ -1062,24 +1525,15 @@
       window.location.replace(url.toString());
     });
     muteBtn.addEventListener('click', () => { ensureAudio(); isMuted = !isMuted; muteBtn.textContent = isMuted ? '🔇' : '🔊'; });
-    pauseBtn.addEventListener('click', () => { isPaused = !isPaused; pauseBtn.textContent = isPaused ? '▶️' : '⏸️'; });
-    homeBtn.addEventListener('click', () => {
-      isRunning = false;
-      isPaused = false;
-      pauseBtn.textContent = '⏸️';
-      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-      clearPendingPhotoTimers();
-      stopBackgroundMusic();
-      stopCamera();
-      stopConfetti();
-      brushingScreen.classList.add('hidden');
-      tongueScreen.classList.add('hidden');
-      celebrationScreen.classList.add('hidden');
-      startScreen.classList.remove('hidden');
+    pauseBtn.addEventListener('click', () => {
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? '▶️' : '⏸️';
+      if (isPaused) clearHeartbeatEffect();
     });
+    homeBtn.addEventListener('click', goHome);
     skipBtn.addEventListener('click', showTongueReminder);
     goFinishBtn.addEventListener('click', completeSession);
-    brushAgainBtn.addEventListener('click', () => { stopConfetti(); startSession(); });
+    brushAgainBtn.addEventListener('click', goHome);
     downloadAllBtn.addEventListener('click', () => {
       capturedPhotos.forEach((p, idx) => setTimeout(() => triggerDownload(p.dataUrl, p.filename), idx * 350));
     });
