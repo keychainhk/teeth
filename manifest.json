@@ -7,7 +7,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#E0F7FA",
-  "theme_color": "#00838F",
+  "theme_color": "#E0F7FA",
   "icons": [
     {
       "src": "icon/teethicon-152.png",
