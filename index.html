@@ -14,6 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="SparkleBrush" />
 
   <!-- Icons under icon/ folder -->
+  <link rel="icon" type="image/png" sizes="512x512" href="icon/teethicon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon/teethicon-192.png" />
   <link rel="icon" type="image/png" sizes="180x180" href="icon/teethicon-180.png" />
   <link rel="icon" type="image/png" sizes="152x152" href="icon/teethicon-152.png" />
@@ -424,7 +425,7 @@
           <span>Refresh &amp; Update</span>
         </button>
         <div id="versionText" class="text-[11px] sm:text-xs text-slate-400 font-medium">
-          Version 2026-12-29 10:53 HKT
+          Version 2026-12-29 12:16 HKT
         </div>
       </div>
     </div>
@@ -1543,6 +1544,13 @@
         confettiCanvas.height = window.innerHeight;
       }
     });
+
+    // Register Service Worker for Android Chrome installability
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
