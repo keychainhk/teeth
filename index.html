@@ -468,6 +468,12 @@
         >
           Contact Us
         </a>
+		
+		
+		<div id="versionText" class="text-[11px] sm:text-xs text-slate-400 font-medium">
+          SparklingBrush.com
+        </div>
+		
     </div>
   </section>
 
@@ -1227,20 +1233,37 @@
       const vw = cameraVideo.videoWidth;
       const vh = cameraVideo.videoHeight;
 
-      // No cropping: output the entire camera frame as-is; resize proportionally to 1400px width only if wider than 1400px
-      const scale = vw > MAX_EXPORT_WIDTH ? MAX_EXPORT_WIDTH / vw : 1;
-      const outW = Math.round(vw * scale);
-      const outH = Math.round(vh * scale);
+      // Center-crop to 16:9 portrait (width : height = 9 : 16)
+      const PORTRAIT_16_9_RATIO = 9 / 16;
+      let sx = 0;
+      let sy = 0;
+      let sWidth = vw;
+      let sHeight = vh;
+
+      if (vw / vh > PORTRAIT_16_9_RATIO) {
+        sHeight = vh;
+        sWidth = Math.round(vh * PORTRAIT_16_9_RATIO);
+        sx = Math.round((vw - sWidth) / 2);
+      } else {
+        sWidth = vw;
+        sHeight = Math.round(vw / PORTRAIT_16_9_RATIO);
+        sy = Math.round((vh - sHeight) / 2);
+      }
+
+      // Max 1400px width; no upscaling if smaller than 1400px
+      const scale = sWidth > MAX_EXPORT_WIDTH ? MAX_EXPORT_WIDTH / sWidth : 1;
+      const outW = Math.round(sWidth * scale);
+      const outH = Math.round(sHeight * scale);
 
       captureCanvas.width = outW;
       captureCanvas.height = outH;
       const ctx = captureCanvas.getContext('2d');
 
-      // Mirrored full camera frame (no crop, no legacy watermarks)
+      // Mirrored center-cropped 16:9 portrait photo (no legacy watermarks)
       ctx.save();
       ctx.translate(outW, 0);
       ctx.scale(-1, 1);
-      ctx.drawImage(cameraVideo, 0, 0, vw, vh, 0, 0, outW, outH);
+      ctx.drawImage(cameraVideo, sx, sy, sWidth, sHeight, 0, 0, outW, outH);
       ctx.restore();
 
       // 1. Top overlay: icon/export-head.webp flush at top (y = 0), scaled to outW
